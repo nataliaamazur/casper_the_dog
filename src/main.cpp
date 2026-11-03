@@ -19,8 +19,8 @@ void setup() {
     Serial.begin(115200);
     delay(1000);
     stepper_init();
-    stepper_set_speed(0, 800);      /* start slow: steps per second */
-    stepper_set_accel(0, 1600);
+    stepper_set_speed(0, 200);      /* start slow: steps per second */
+    stepper_set_accel(0, 400);
     stepper_enable_all(true);
     Serial.printf("Stepper test: %ld steps = 1 revolution\n", ONE_REV);
     stepper_move_to(0, ONE_REV);
