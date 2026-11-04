@@ -30,9 +30,9 @@
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
 
 /* ---------- Leg geometry (mm), TODO from the mechanical team ---------- */
-#define LEG_LINK_UPPER_MM        60.0f
-#define LEG_LINK_LOWER_MM        90.0f
-#define LEG_MOTOR_SPACING_MM     30.0f
+#define LEG_UPPER        60.0f
+#define LEG_LOWER        90.0f
+#define LEG_MOTOR_SPACING     30.0f
 
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
