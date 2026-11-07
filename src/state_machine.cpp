@@ -95,7 +95,7 @@ void sm_update(void) {
         }
         break;
 
-    case STATE_WALK:                           /* TEMPORARY: one-leg test */
+    case STATE_WALK:                           /* !!!TEMPORARY!!!: one-leg test */
         if (leg_is_moving(test_leg)) break;
         if (test_point >= TEST_POINTS) {
             test_point = 0;

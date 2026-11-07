@@ -11,5 +11,5 @@ void setup() {
 }
 
 void loop() {
-    sm_update();     /* never use delay() anywhere below this: the steppers need constant run() calls */
+    sm_update();     /* note: avoid the use of delay() anywhere below this: the steppers need constant run() calls */
 }
