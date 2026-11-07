@@ -53,8 +53,10 @@ bool stepper_all_idle(void) {
     return true;
 }
 
+bool stepper_is_present(int m)   { return valid(m); }
 long stepper_get_position(int m) { return valid(m) ? motors[m]->currentPosition() : 0; }
 void stepper_set_zero(int m)     { if (valid(m)) motors[m]->setCurrentPosition(0); }
+void stepper_set_position(int m, long steps) { if (valid(m)) motors[m]->setCurrentPosition(steps); }
 
 void stepper_stop_all(void) {
     for (int i = 0; i < NUM_MOTORS; i++)

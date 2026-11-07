@@ -17,8 +17,10 @@ void stepper_move_by(int motor, long delta_steps);    /* relative, non-blocking 
 bool stepper_is_running(int motor);
 bool stepper_all_idle(void);
 
+bool stepper_is_present(int motor);            /* false if this motor has no pins configured */
 long stepper_get_position(int motor);          /* current step count */
 void stepper_set_zero(int motor);              /* declare current position as 0 */
+void stepper_set_position(int motor, long steps); /* declare current position as 'steps'; also stops the motor at once */
 void stepper_stop_all(void);                   /* emergency stop */
 
 #endif

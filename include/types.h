@@ -32,7 +32,9 @@ typedef enum {
     ERR_HOMING_FAIL,
     ERR_OBSTACLE_BLOCKED,
     ERR_SOIL_SENSOR,
-    ERR_MOTION_TIMEOUT
+    ERR_MOTION_TIMEOUT,
+    ERR_LEG_COMMAND,        /* a leg target was unreachable / outside joint limits */
+    ERR_USER_STOP           /* emergency stop from the serial console or the PC */
 } ErrorCode;
 
 typedef struct {

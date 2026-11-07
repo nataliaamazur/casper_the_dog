@@ -34,6 +34,20 @@
 #define LEG_LOWER        90.0f
 #define LEG_MOTOR_SPACING     30.0f
 
+/* ---------- Homing ---------- */
+#define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
+#define HOMING_SPEED             150.0f  /* steps/s, slow so the switch is not hit hard */
+#define HOMING_ACCEL             600.0f  /* steps/s^2 */
+#define HOMING_MAX_STEPS         400     /* give up if the switch is not found within this travel */
+#define HOMING_BACKOFF_STEPS     10      /* move off the switch after it triggers */
+#define LIMIT_SWITCH_DEBOUNCE_MS 5
+
+/* ---------- Leg motion ---------- */
+#define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
+#define LEG_STAND_Y_MM           120.0f  /* not 149: that is almost fully stretched (singular) */
+#define LEG_MOVE_SPEED           300.0f  /* steps/s of the motor that has furthest to go */
+#define LEG_MOVE_ACCEL           1000.0f /* steps/s^2, same motor */
+
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
