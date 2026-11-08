@@ -10,7 +10,7 @@ typedef enum { JOINT_A, JOINT_B } Joint;
 
 typedef struct { float x; float y; } Point2D;    /* mm or m, see each function */
 typedef struct {float theta_1; float theta_2; bool reachable;} joint_angles;  //the angle each motor needs to be + check if possible              
-typedef struct { float x_m; float y_m; float heading_deg; } Pose; /* position on the field */
+typedef struct { float x_m; float y_m; float heading_deg; } Position; /* position on the field */
 typedef struct { float roll_deg; float pitch_deg; } Tilt;
 
 typedef enum {
@@ -38,7 +38,7 @@ typedef enum {
 } ErrorCode;
 
 typedef struct {
-    Pose     pose;          /* where the sample was taken */
+    Position     position;          /* where the sample was taken */
     float    moisture_pct;
     uint32_t timestamp_ms;
 } SoilSample;

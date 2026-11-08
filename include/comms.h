@@ -21,7 +21,7 @@ int   comms_get_rssi(void);                  /* signal strength in dBm */
 
 bool  comms_get_command(Command *out);       /* true if a new command arrived */
 
-void  comms_send_telemetry(float battery_v, int rssi, int completion_pct, Pose pose);
+void  comms_send_telemetry(float battery_v, int rssi, int completion_pct, Position pose);
 void  comms_send_sample(SoilSample sample);
 void  comms_send_text(const char *message);  /* completion message, failure status report, etc. */
 
