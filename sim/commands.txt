@@ -1,0 +1,8 @@
+# Commands typed into the simulated serial console, one per line, top to bottom.
+# Same commands as on the real robot (type 'help' there for the full list).
+# The simulation waits until the robot is idle before sending the next line.
+
+h
+t 0 2
+f 0 20 105
+p
