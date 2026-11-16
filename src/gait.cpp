@@ -14,24 +14,6 @@ last_time = millis();
 
 }
 
-void gait_update(Point2D &teamA, Point2D &teamB){
-
-    unsigned long current_time = millis();
-    float dt = (float)(current_time-last_time);
-    last_time = current_time;
-
-    global_t += (dt / cycle_time_ms);
-    if(global_t >= 1.0f){
-        global_t -= 1.0f;
-    }
-
-float phase_teamA = global_t;
-float phase_teamB = global_t + 0.5f;
-if (phase_teamB >= 1.0f) phase_teamB -= 1.0f;
-
-Point2D target_teamA = foot_position(phase_teamA, 0.5f);
-Point2D target_teamB = foot_position(phase_teamB, 0.5f);
-}
 
 
 
@@ -71,4 +53,23 @@ if(phase<stance_part){
 
 return swingPhase ((phase-stance_part)/(1.0f-stance_part));
 
+}
+
+void gait_update(Point2D &teamA, Point2D &teamB){
+
+    unsigned long current_time = millis();
+    float dt = (float)(current_time-last_time);
+    last_time = current_time;
+
+    global_t += (dt / cycle_time_ms);
+    if(global_t >= 1.0f){
+        global_t -= 1.0f;
+    }
+
+float phase_teamA = global_t;
+float phase_teamB = global_t + 0.5f;
+if (phase_teamB >= 1.0f) phase_teamB -= 1.0f;
+
+Point2D target_teamA = foot_position(phase_teamA, 0.5f);
+Point2D target_teamB = foot_position(phase_teamB, 0.5f);
 }
