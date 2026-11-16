@@ -44,7 +44,7 @@
 
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
-#define LEG_STAND_Y_MM           120.0f  /* not 149: that is almost fully stretched (singular) */
+#define LEG_STAND_Y_MM           230.0f  /* foot height when standing AND walking (gait ground line) */
 #define LEG_MOVE_SPEED           300.0f  /* steps/s of the motor that has furthest to go */
 #define LEG_MOVE_ACCEL           1000.0f /* steps/s^2, same motor */
 
@@ -52,7 +52,6 @@
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
 #define STEP_TIME_MS             600
-#define BASE_Y_MM                150.0f
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f

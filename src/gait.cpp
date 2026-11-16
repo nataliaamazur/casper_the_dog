@@ -24,7 +24,7 @@ Point2D stancePhase ( float t){
     Point2D p;
 
     p.x = STEP_LENGTH_MM/2.0f - STEP_LENGTH_MM *t;
-    p.y = BASE_Y_MM;
+    p.y = LEG_STAND_Y_MM;
 
     return p;
 
@@ -37,7 +37,7 @@ Point2D swingPhase ( float t){
     Point2D p;
 
     p.x = -STEP_LENGTH_MM/2.0f + STEP_LENGTH_MM * (t-sinf(2.0f*M_PI*t)/(2.0f*M_PI));
-    p.y = BASE_Y_MM- STEP_HEIGHT_MM*((1.0f-cosf(2.0f*M_PI*t))/2.0f);
+    p.y = LEG_STAND_Y_MM- STEP_HEIGHT_MM*((1.0f-cosf(2.0f*M_PI*t))/2.0f);
 
     return p;
 
