@@ -30,15 +30,15 @@
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
 
 /* ---------- Leg geometry (mm), TODO from the mechanical team ---------- */
-#define LEG_UPPER        60.0f
-#define LEG_LOWER        90.0f
-#define LEG_MOTOR_SPACING     30.0f
+#define LEG_UPPER        101.98f
+#define LEG_LOWER        200.0f
+#define LEG_MOTOR_SPACING     169.97f
 
 /* ---------- Homing ---------- */
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
 #define HOMING_SPEED             150.0f  /* steps/s, slow so the switch is not hit hard */
 #define HOMING_ACCEL             600.0f  /* steps/s^2 */
-#define HOMING_MAX_STEPS         70     /* give up if the switch is not found within this travel */
+#define HOMING_MAX_STEPS         400     /* give up if the switch is not found within this travel */
 #define HOMING_BACKOFF_STEPS     10      /* move off the switch after it triggers */
 #define LIMIT_SWITCH_DEBOUNCE_MS 5
 
