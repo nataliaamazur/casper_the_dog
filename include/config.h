@@ -45,7 +45,7 @@
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
 #define LEG_STAND_Y_MM           230.0f  /* foot height when standing AND walking (gait ground line) */
-#define LEG_MOVE_SPEED           300.0f  /* steps/s of the motor that has furthest to go */
+#define LEG_MOVE_SPEED           100.0f  /* steps/s of the motor that has furthest to go (slow for first tests, was 300) */
 #define LEG_MOVE_ACCEL           1000.0f /* steps/s^2, same motor */
 
 /* ---------- Gait ---------- */
