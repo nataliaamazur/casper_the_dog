@@ -30,9 +30,9 @@
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
 
 /* ---------- Leg geometry (mm), TODO from the mechanical team ---------- */
-#define LEG_UPPER        60.0f
-#define LEG_LOWER        90.0f
-#define LEG_MOTOR_SPACING     30.0f
+#define LEG_UPPER        101.98f
+#define LEG_LOWER        200.0f
+#define LEG_MOTOR_SPACING     169.97f
 
 /* ---------- Homing ---------- */
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
