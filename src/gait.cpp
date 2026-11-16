@@ -72,4 +72,7 @@ if (phase_teamB >= 1.0f) phase_teamB -= 1.0f;
 
 Point2D target_teamA = foot_position(phase_teamA, 0.5f);
 Point2D target_teamB = foot_position(phase_teamB, 0.5f);
+
+teamA = target_teamA;
+teamB = target_teamB;
 }
