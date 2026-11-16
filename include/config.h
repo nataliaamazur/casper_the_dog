@@ -25,7 +25,7 @@
 /* ---------- Motors ---------- */
 #define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
 #define MICROSTEPPING            1      /* A4988 MS1-3 setting */
-#define CAPSTAN_RATIO            1.0f    /* TODO: output/motor ratio of the capstan */
+#define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
 #define MAX_STEP_SPEED           2000.0f /* steps/s */
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
 
@@ -38,7 +38,7 @@
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
 #define HOMING_SPEED             150.0f  /* steps/s, slow so the switch is not hit hard */
 #define HOMING_ACCEL             600.0f  /* steps/s^2 */
-#define HOMING_MAX_STEPS         70     /* give up if the switch is not found within this travel */
+#define HOMING_MAX_STEPS         400     /* give up if the switch is not found within this travel */
 #define HOMING_BACKOFF_STEPS     10      /* move off the switch after it triggers */
 #define LIMIT_SWITCH_DEBOUNCE_MS 5
 
@@ -52,6 +52,7 @@
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
 #define STEP_TIME_MS             600
+#define BASE_Y_MM                150.0f
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f
