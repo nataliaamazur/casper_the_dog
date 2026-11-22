@@ -2,7 +2,9 @@
 #define GAIT_H
 
 #include <stdbool.h>
+#include "types.h"
 
+Point2D foot_position (float phase, float stance_part);
 /* Walking pattern generator. Commands are non-blocking: start one, then call
  * gait_update() every loop until gait_is_busy() returns false. */
 
