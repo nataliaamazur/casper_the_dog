@@ -10,8 +10,8 @@
 #define PIN_MOTOR_ENABLE         -1   /* A4988 EN pin (can be shared by all drivers) */
 #define PIN_IMU_SDA              -1
 #define PIN_IMU_SCL              -1
-#define PIN_ULTRASONIC_TRIG      -1
-#define PIN_ULTRASONIC_ECHO      -1
+#define PIN_ULTRASONIC_TRIG      4   // HC-SR04 TRIG, direct to the ESP32
+#define PIN_ULTRASONIC_ECHO      5   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
 #define PIN_BATTERY_ADC          -1
 #define PIN_PROBE_SERVO          -1
@@ -55,8 +55,14 @@
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f
-#define OBSTACLE_NEAR_CM         30.0f
-#define OBSTACLE_BLOCKED_CM      15.0f
+#define OBSTACLE_NEAR_CM         30.0f   // closer than this: obstacle ahead, plan to go around
+#define OBSTACLE_BLOCKED_CM      15.0f   // closer than this: stop walking forward
+#define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
+#define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
+#define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)
+
+/* ---------- Ultrasonic ---------- */
+#define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)
 #define BATTERY_LOW_VOLTAGE      6.4f    /* TODO: depends on battery chemistry */
 #define WIFI_LOST_TIMEOUT_MS     5000
 

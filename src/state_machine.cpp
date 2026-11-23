@@ -6,6 +6,7 @@
 #include "homing.h"
 #include "leg.h"
 #include "console.h"
+#include "obstacle.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -56,6 +57,7 @@ void sm_init(void) {
     stepper_init();
     limit_switch_init();
     leg_init();
+    obstacle_init();           // also starts the ultrasonic sensor
     console_init();
     state = STATE_INIT;
     error = ERR_NONE;
@@ -65,6 +67,7 @@ void sm_init(void) {
 
 void sm_update(void) {
     stepper_update();          /* keep this first and fast: it makes the step pulses */
+    obstacle_update();         // non-blocking: triggers/reads the ultrasonic, updates the status
     console_update();
 
     switch (state) {
@@ -96,6 +99,9 @@ void sm_update(void) {
         break;
 
     case STATE_WALK:                           /* !!!TEMPORARY!!!: one-leg test */
+        // TODO when the real gait walks the robot: on OBSTACLE_BLOCKED stop stepping forward,
+        // turn by obstacle_get_avoid_turn_deg(), look again; on OBSTACLE_NEAR plan that turn.
+        // (Not done here: this test only moves one leg in the air.)
         if (leg_is_moving(test_leg)) break;
         if (test_point >= TEST_POINTS) {
             test_point = 0;

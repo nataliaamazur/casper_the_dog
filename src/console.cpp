@@ -8,9 +8,14 @@
 #include "limit_switch.h"
 #include "leg.h"
 #include "kinematics.h"
+#include "ultrasonic.h"
+#include "obstacle.h"
 
 static char   line[64];
 static size_t len = 0;
+
+static bool     us_live = false;                 // 'u 1': print the distance continuously
+static uint32_t us_last_print = 0;
 
 static void help(void) {
     Serial.println(
@@ -24,7 +29,19 @@ static void help(void) {
         "  a <motor> <deg>   move one motor to an absolute joint angle (homed)\n"
         "  f <leg> <x> <y>   move a foot to (x, y) mm, y points down (READY only)\n"
         "  t <leg> <cycles>  step-in-the-air test on one leg (READY only)\n"
-        "  k <x> <y>         kinematics check only (IK -> steps -> FK), nothing moves");
+        "  k <x> <y>         kinematics check only (IK -> steps -> FK), nothing moves\n"
+        "  u                 ultrasonic: print distance and obstacle status once\n"
+        "  u 1 / u 0         ultrasonic: start / stop printing it 5x per second");
+}
+
+static void print_ultrasonic(void) {
+    if (!ultrasonic_is_present()) { Serial.println("  ultrasonic: pins not set in config.h"); return; }
+    float raw = ultrasonic_get_raw_cm(), cm = ultrasonic_get_distance_cm();
+    char raw_s[16], cm_s[16];
+    if (raw < 0) snprintf(raw_s, sizeof raw_s, "no echo"); else snprintf(raw_s, sizeof raw_s, "%.1f cm", raw);
+    if (cm < 0)  snprintf(cm_s, sizeof cm_s, "nothing");   else snprintf(cm_s, sizeof cm_s, "%.1f cm", cm);
+    Serial.printf("  ultrasonic: raw=%s filtered=%s -> %s\n",
+                  raw_s, cm_s, obstacle_status_str(obstacle_get_status()));
 }
 
 static void print_status(void) {
@@ -95,6 +112,10 @@ static void execute(char *cmd) {
     case 'k':
         if (sscanf(cmd + 1, "%f %f", &f1, &f2) == 2) kin_check(f1, f2);
         break;
+    case 'u':
+        if (sscanf(cmd + 1, "%d", &i1) == 1) us_live = (i1 != 0);
+        else print_ultrasonic();
+        break;
     default:
         Serial.println("  unknown command, type 'help'");
     }
@@ -113,5 +134,10 @@ void console_update(void) {
         } else if (len < sizeof(line) - 1) {
             line[len++] = c;
         }
+    }
+
+    if (us_live && millis() - us_last_print >= 200) {
+        us_last_print = millis();
+        print_ultrasonic();
     }
 }

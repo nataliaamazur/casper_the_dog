@@ -16,6 +16,7 @@
 #include "stepper.h"
 #include "limit_switch.h"
 #include "leg.h"
+#include "ultrasonic.h"
 
 SimSerial Serial;
 
@@ -116,3 +117,11 @@ bool limit_switch_is_pressed(int m) {
     long past = (true_steps(m) - leg_motor_home_steps(m)) * leg_motor_homing_dir(m);
     return past >= 0;
 }
+
+// ---- ultrasonic.h: no sensor in the simulation, so it never sees an obstacle ----
+void  ultrasonic_init(void) {}
+void  ultrasonic_update(void) {}
+bool  ultrasonic_is_present(void) { return false; }
+float ultrasonic_get_distance_cm(void) { return -1.0f; }
+float ultrasonic_get_raw_cm(void) { return -1.0f; }
+unsigned long ultrasonic_get_count(void) { return 0; }
