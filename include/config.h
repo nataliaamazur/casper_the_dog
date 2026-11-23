@@ -25,14 +25,14 @@
 /* ---------- Motors ---------- */
 #define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
 #define MICROSTEPPING            1      /* A4988 MS1-3 setting */
-#define CAPSTAN_RATIO            1.0f    /* TODO: output/motor ratio of the capstan */
+#define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
 #define MAX_STEP_SPEED           2000.0f /* steps/s */
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
 
-/* ---------- Leg geometry (mm), TODO from the mechanical team ---------- */
-#define LEG_UPPER        60.0f
-#define LEG_LOWER        90.0f
-#define LEG_MOTOR_SPACING     30.0f
+/* ---------- Leg geometry (mm) ---------- */
+#define LEG_UPPER        101.98f
+#define LEG_LOWER        200.0f
+#define LEG_MOTOR_SPACING     169.37f
 
 /* ---------- Homing ---------- */
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
@@ -44,7 +44,7 @@
 
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
-#define LEG_STAND_Y_MM           120.0f  /* not 149: that is almost fully stretched (singular) */
+#define LEG_STAND_Y_MM           230.0f  
 #define LEG_MOVE_SPEED           300.0f  /* steps/s of the motor that has furthest to go */
 #define LEG_MOVE_ACCEL           1000.0f /* steps/s^2, same motor */
 
