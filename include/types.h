@@ -18,6 +18,7 @@ typedef enum {
     STATE_HOMING,
     STATE_READY,
     STATE_WALK,
+    STATE_AVOID,
     STATE_PROBE,
     STATE_FINISH,
     STATE_ERROR

@@ -7,6 +7,7 @@
 #include "leg.h"
 #include "console.h"
 #include "obstacle.h"
+#include "gait.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -17,6 +18,11 @@
 static RobotState state = STATE_INIT;
 static ErrorCode  error = ERR_NONE;
 static bool       home_requested = false;
+
+// for obstacle avoidance 
+static float avoid_turned_deg = 0;    // how far robot has turned while avoiding
+static bool  avoid_passing    = false; // path is clear, now walking past the obstacle
+static uint32_t avoid_wait_ms = 0;    // when the last turn finished
 
 /* ---- temporary one-leg test ---- */
 static int  test_leg = 0;
@@ -111,6 +117,14 @@ void sm_update(void) {
                 break;
             }
         }
+        if (obstacle_get_status() != OBSTACLE_CLEAR) {   // something ahead
+            gait_stop();
+            avoid_turned_deg = 0;                        // reset for this obstacle
+            avoid_passing = false;
+            avoid_wait_ms = millis();
+            enter(STATE_AVOID);
+            break;
+        }        
         {
             Point2D p = test_path(test_point);
             LegResult r = leg_set_foot(test_leg, p);
@@ -122,6 +136,27 @@ void sm_update(void) {
             test_point++;
         }
         break;
+
+    case STATE_AVOID:                                             //NOTE: not linked to gait bc gait.cpp doesnt have the functions
+        if (gait_is_busy()) { avoid_wait_ms = millis(); break; }  // wait for the turn / steps to finish
+
+        if (avoid_passing) {                                   // walked past the obstacle
+            enter(STATE_WALK);                                 
+            break;
+        }
+
+        if (millis() - avoid_wait_ms < AVOID_SETTLE_MS) break; // let the sensor take new readings
+
+        if (obstacle_get_status() == OBSTACLE_CLEAR) {         // free path -> walk 
+            gait_walk_steps(AVOID_PASS_STEPS);
+            avoid_passing = true;
+        } else if (avoid_turned_deg >= AVOID_MAX_TURN_DEG) {   // turned 360 deg, nowhere to go
+            sm_raise_error(ERR_OBSTACLE_BLOCKED);
+        } else {                                               // still blocked -> turn a bit more
+            gait_turn(obstacle_get_avoid_turn_deg());
+            avoid_turned_deg += OBSTACLE_AVOID_TURN_DEG;
+        }
+        break;        
 
     case STATE_PROBE:          /* TODO: lower probe servo, wait, read soil sensor, log */
     case STATE_FINISH:         /* TODO: stand, report to PC */
@@ -171,6 +206,7 @@ const char *sm_state_str(RobotState s) {
     case STATE_HOMING: return "HOMING";
     case STATE_READY:  return "READY";
     case STATE_WALK:   return "WALK";
+    case STATE_AVOID:  return "AVOID";
     case STATE_PROBE:  return "PROBE";
     case STATE_FINISH: return "FINISH";
     case STATE_ERROR:  return "ERROR";

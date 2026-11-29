@@ -60,6 +60,9 @@
 #define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
 #define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
 #define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)
+#define AVOID_PASS_STEPS         4       // steps to walk past the obstacle once the path is clear
+#define AVOID_SETTLE_MS          400     // wait after a turn so the ultrasonic gets fresh readings
+#define AVOID_MAX_TURN_DEG       360.0f  // turned all the way round and still blocked -> ERROR
 
 /* ---------- Ultrasonic ---------- */
 #define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)
