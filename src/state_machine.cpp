@@ -7,6 +7,7 @@
 #include "leg.h"
 #include "console.h"
 #include "obstacle.h"
+#include "gait.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -25,6 +26,9 @@ static int  test_point = 0;
 static bool test_requested = false;
 static const int TEST_SUBDIV = 4;                 /* straight-line pieces per side */
 static const int TEST_POINTS = 4 * TEST_SUBDIV;
+static unsigned long start_walk_ms = 0;
+static unsigned long last_gait_ms = 0;
+static const unsigned long gait_cycle_ms = 2000;
 
 static Point2D test_path(int i) {
     const float sx = LEG_STAND_X_MM, sy = LEG_STAND_Y_MM;
@@ -93,6 +97,9 @@ void sm_update(void) {
     case STATE_READY:
         if (test_requested) {
             test_requested = false;
+            gait_init();
+            start_walk_ms = millis();
+            last_gait_ms = 0;
             test_point = 0;
             enter(STATE_WALK);
         }
@@ -102,20 +109,20 @@ void sm_update(void) {
         // TODO when the real gait walks the robot: on OBSTACLE_BLOCKED stop stepping forward,
         // turn by obstacle_get_avoid_turn_deg(), look again; on OBSTACLE_NEAR plan that turn.
         // (Not done here: this test only moves one leg in the air.)
-        if (leg_is_moving(test_leg)) break;
-        if (test_point >= TEST_POINTS) {
-            test_point = 0;
-            if (--test_cycles <= 0) {
+            if (millis() - start_walk_ms >= (unsigned long)test_cycles * gait_cycle_ms){
                 leg_set_foot(test_leg, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
                 enter(STATE_READY);
                 break;
             }
-        }
-        {
-            Point2D p = test_path(test_point);
-            LegResult r = leg_set_foot(test_leg, p);
+            
+            if (millis() - last_gait_ms >= 20) {
+            last_gait_ms = millis();
+
+            Point2D teamA, teamB;
+            gait_update(teamA, teamB);
+            LegResult r = leg_set_foot(test_leg, teamA);
             if (r != LEG_OK) {
-                Serial.printf("[sm] test point (%.1f, %.1f): %s\n", p.x, p.y, leg_result_str(r));
+                Serial.printf("[sm] test point (%.1f, %.1f): %s\n", teamA.x, teamA.y, leg_result_str(r));
                 sm_raise_error(ERR_LEG_COMMAND);
                 break;
             }
