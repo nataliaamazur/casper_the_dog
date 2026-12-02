@@ -51,7 +51,8 @@
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
-#define STEP_TIME_MS             600
+#define GAIT_CYCLE_MS            2000.0f
+#define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f

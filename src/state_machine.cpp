@@ -98,6 +98,7 @@ void sm_update(void) {
         if (test_requested) {
             test_requested = false;
             gait_init();
+            gait_walk_steps(test_cycles);
             start_walk_ms = millis();
             last_gait_ms = 0;
             test_point = 0;
@@ -118,11 +119,11 @@ void sm_update(void) {
             if (millis() - last_gait_ms >= 20) {
             last_gait_ms = millis();
 
-            Point2D teamA, teamB;
-            gait_update(teamA, teamB);
-            LegResult r = leg_set_foot(test_leg, teamA);
+            Point2D feet[NUM_LEGS];
+            gait_update(feet);
+            LegResult r = leg_set_foot(test_leg, feet[test_leg]);
             if (r != LEG_OK) {
-                Serial.printf("[sm] test point (%.1f, %.1f): %s\n", teamA.x, teamA.y, leg_result_str(r));
+                Serial.printf("[sm] test point (%.1f, %.1f): %s\n", feet[test_leg].x, feet[test_leg].y, leg_result_str(r));
                 sm_raise_error(ERR_LEG_COMMAND);
                 break;
             }
