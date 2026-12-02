@@ -24,7 +24,7 @@
 
 /* ---------- Motors ---------- */
 #define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
-#define MICROSTEPPING            16      /* A4988 MS1-3 setting */
+#define MICROSTEPPING            1      /* A4988 MS1-3 setting */
 #define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
 #define MAX_STEP_SPEED           2000.0f /* steps/s */
 #define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
