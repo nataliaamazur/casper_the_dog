@@ -24,10 +24,10 @@
 
 /* ---------- Motors ---------- */
 #define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
-#define MICROSTEPPING            1      /* A4988 MS1-3 setting */
+#define MICROSTEPPING            16      /* A4988 MS1-3 setting */
 #define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
-#define MAX_STEP_SPEED           2000.0f /* steps/s */
-#define MAX_STEP_ACCEL           4000.0f /* steps/s^2 */
+#define MAX_STEP_SPEED           2000.0f*MICROSTEPPING /* steps/s */
+#define MAX_STEP_ACCEL           4000.0f*MICROSTEPPING /* steps/s^2 */
 
 /* ---------- Leg geometry (mm) ---------- */
 #define LEG_UPPER        101.98f
@@ -45,8 +45,8 @@
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
 #define LEG_STAND_Y_MM           230.0f  
-#define LEG_MOVE_SPEED           300.0f  /* steps/s of the motor that has furthest to go */
-#define LEG_MOVE_ACCEL           1000.0f /* steps/s^2, same motor */
+#define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  /* steps/s of the motor that has furthest to go */
+#define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING /* steps/s^2, same motor */
 
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
