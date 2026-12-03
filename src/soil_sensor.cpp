@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 
+
 #include "config.h"
 #include "soil_sensor.h"
 
@@ -9,11 +10,11 @@
 
 
 namespace {
-constexpr int SAMPLE_COUNT = 16;
+constexpr int SAMPLE_COUNT = 16; //the amount of samples it ts averiging over when making 1 sample. 
 
-int raw_dry = 0;
+int raw_dry = 2637;
 int raw_wet = 0;
-bool calibration_set = false;
+bool calibration_set = true;
 }
 
 void soil_sensor_init(void) {
