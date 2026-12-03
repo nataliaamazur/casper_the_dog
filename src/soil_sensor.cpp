@@ -5,6 +5,9 @@
 #include "config.h"
 #include "soil_sensor.h"
 
+//Remember to set the PIN_SOIL_ADC pin in config.h
+
+
 namespace {
 constexpr int SAMPLE_COUNT = 16;
 
