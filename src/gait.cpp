@@ -85,35 +85,35 @@ void gait_update(Point2D feet[NUM_LEGS])
 
     if (dt > 100.0f)
     {
-        dt = 0.0f;     // we were idle, don't jump ahead
+        dt = 0.0f;     //were idle, don't jump ahead
     } // end if dt too big
 
-    // 2. not walking? everyone stands, the clock doesn't move
+    //not walking? all legs stand, the clock doesn't move
     if (!walking)
     {
         fill_stand(feet);
         return;
     } // end if not walking
 
-    // 3. move the clock forward
+    //move the clock forward
     global_t += dt / cycle_time_ms;
 
     if (global_t >= 1.0f)
     {
         global_t -= 1.0f;
-        steps_done++;          // one full cycle finished
+        steps_done++;          //one full cycle finished
         steps_total++;
 
         if (steps_done >= steps_target || stop_soon)
         {
-            gait_stand();      // done (or asked to stop)
+            gait_stand();      //done or asked to stop
             fill_stand(feet);
             return;
-        } // end if finished
+        } //end if finished
 
-    } // end if cycle wrapped
+    } //end if cycle wrapped
 
-    // 4. work out each foot
+    //work out each foot
     for (int leg = 0; leg < NUM_LEGS; leg++)
     {
         float phase = global_t;                     // team A: FRONT_LEFT, BACK_RIGHT
@@ -147,7 +147,7 @@ void gait_stand(void){
     global_t  = 0.0f;
 
 
-}                 /* move all feet to the standing pose */
+}                 //move all feet to the standing pose
 
 
 
@@ -155,12 +155,12 @@ void gait_walk_steps(int num_steps){
 
  if (num_steps <= 0)
     {
-        return;              // nothing to do
-    } // end if no steps
+        return;            
+    } //end if no steps
 
     for (int leg = 0; leg < NUM_LEGS; leg++)
     {
-        side_dir[leg] = 1.0f;            // all legs forward
+        side_dir[leg] = 1.0f;            //all legs forward
     } // end for each leg
 
     steps_target = num_steps;
@@ -181,15 +181,15 @@ int num_steps = (int)roundf(fabsf(angle_deg) / GAIT_TURN_DEG_PER_STEP);
 
     if (num_steps == 0)
     {
-        return;              // angle too small for one cycle
-    } // end if no steps
+        return;              //angle too small for one cycle
+    } //end if no steps
 
-    float dir = 1.0f;        // + angle = counter-clockwise
+    float dir = 1.0f;        //+ angle = counter-clockwise
 
     if (angle_deg < 0.0f)
     {
-        dir = -1.0f;         // clockwise
-    } // end if negative angle
+        dir = -1.0f;         //clockwise
+    } //end if negative angle
 
     side_dir[FRONT_RIGHT] =  dir;   // counter-clockwise: right side steps forward
     side_dir[BACK_RIGHT]  =  dir;
