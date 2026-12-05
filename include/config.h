@@ -49,8 +49,8 @@
 #define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING /* steps/s^2, same motor */
 
 /* ---------- Gait ---------- */
-#define STEP_LENGTH_MM           50.0f   /* how far one step moves the body */
-#define STEP_HEIGHT_MM           30.0f   /* how high a foot lifts */
+#define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
+#define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
 #define GAIT_CYCLE_MS            2000.0f
 #define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
 
