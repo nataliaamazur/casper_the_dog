@@ -69,8 +69,8 @@
 
 /* ---------- Mission ---------- */
 #define MAX_FIELD_SIZE_M         4.0f
-#define MIN_SAMPLE_POINTS        5
-#define MAX_SAMPLE_POINTS        16
+#define MIN_SAMPLE_POINTS        2
+#define MAX_SAMPLE_POINTS        25
 #define SAMPLE_CELL_SIZE_M       1.0f    /* accuracy of 1 m^2 */
 
 /* ---------- WiFi ---------- */
