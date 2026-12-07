@@ -5,11 +5,11 @@
 
 // Sample points in the order they will be visited (meters, field frame, start = (0,0))
 static Point2D points[MAX_SAMPLE_POINTS];
-static int     total    = 0;    // how many points are stored
+static int     total_points    = 0;    // how many points are stored
 static int     next_index = 0;    // index of the next point to hand out
 
 void planner_reset(void) {
-    total    = 0;
+    total_points    = 0;
     next_index = 0;
 }
 
@@ -50,4 +50,41 @@ int planner_suggest_points(float width_m, float height_m) {
     int n = columns * rows;
     if (n > MAX_SAMPLE_POINTS) n = MAX_SAMPLE_POINTS;
     return n;
+}
+
+// Plans sample points over the area, in snake order. The cells are always computed
+// again here, so it works whether the user kept the suggestion, lowered it or raised it.
+// Returns false (and leaves no points) if the size or the number of points is invalid.
+bool planner_generate_grid(float width_m, float height_m, int number_of_points) {
+    planner_reset();                                          // a failed call leaves an empty plan
+    if (number_of_points < MIN_SAMPLE_POINTS || number_of_points > MAX_SAMPLE_POINTS) return false;
+    if (!compute_cells(width_m, height_m, number_of_points)) return false;   // splits finer if needed
+
+    int cells = columns * rows;                               // always >= number_of_points here
+
+    // Spread the points evenly along the snake: point i takes the middle cell of its share
+    // Same number of points as cells -> every cell is used.
+    // Example: 12 cells, 6 points -> cells 1, 3, 5, 7, 9, 11
+    for (int i = 0; i < number_of_points; i++) {
+        int k = (2 * i + 1) * cells / (2 * number_of_points);
+        points[i] = snake_cell_centre(k);
+    }
+    total_points = number_of_points;
+    return true;
+}
+
+bool planner_has_next_points(void) {
+    return next_index < total_points;
+}
+
+Point2D planner_next_waypoint(void) {
+    if (!planner_has_next_points()) return planner_home_position();  
+    return points[next_index++];            // returns the next point and moves on to the one after it
+}
+
+int planner_points_total(void)     { return total_points; }
+int planner_points_completed(void) { return next_index; }
+
+Point2D planner_home_position(void) {
+    return { 0.0f, 0.0f };                                // the robot starts in the corner (0, 0)
 }

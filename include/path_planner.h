@@ -15,9 +15,6 @@ int  planner_suggest_points(float width_m, float height_m);
 // Returns false if the size is invalid
 bool planner_generate_grid(float width_m, float height_m, int num_points);
 
-// Or take the user's points directly
-bool planner_set_custom_points(const Point2D *points, int count);
-
 bool    planner_has_next_points(void);
 Point2D planner_next_waypoint(void);       // gives next point
 int     planner_points_total(void);
