@@ -23,9 +23,9 @@ static const leg_geometry GEOM = { LEG_MOTOR_SPACING, LEG_UPPER, LEG_LOWER };
  * HOME_ANGLE: the joint angle at the exact moment the microswitch clicks.
  * HOMING_ANGLE_DIR: which way the joint angle changes when moving towards the switch.
  * MIN/MAX:    safe range of each joint; anything outside is refused.                      */
-static const int8_t MOTOR_DIR[NUM_MOTORS]               = { +1, +1,  +1, +1,  +1, +1,  +1, +1 };
+static const int8_t MOTOR_DIR[NUM_MOTORS]               = { -1, +1,  +1, +1,  +1, +1,  +1, +1 };
 static const int8_t LEG_X_SIGN[NUM_LEGS]                = { +1, +1, +1, +1 };
-static const float  HOME_ANGLE_DEG[MOTORS_PER_LEG]      = {  17.33f, 162.67f };  /* A, B */
+static const float  HOME_ANGLE_DEG[MOTORS_PER_LEG]      = { -25.0f, 162.67f };  // A: angle where motor 0's switch clicks (measured, 25 deg above the motor line), B: stand pose (no switch yet)
 static const int8_t HOMING_ANGLE_DIR[MOTORS_PER_LEG]    = {  -1,    +1     };
 static const float  MIN_ANGLE_DEG[MOTORS_PER_LEG]       = {   0.0f,  90.0f };
 static const float  MAX_ANGLE_DEG[MOTORS_PER_LEG]       = {  90.0f, 180.0f };
