@@ -5,7 +5,7 @@
 /* One microswitch per motor, same index as the motors. -1 = not wired yet.
  * Wiring assumed: switch between the pin and GND (internal pull-up), pressed = LOW.
  * TODO: fill in pins. Same pin rules as stepper.cpp. */
-static const int SWITCH_PINS[NUM_MOTORS] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+static const int SWITCH_PINS[NUM_MOTORS] = { 6, -1, -1, -1, -1, -1, -1, -1 };
 
 static bool     stable[NUM_MOTORS];     /* debounced state */
 static bool     last_raw[NUM_MOTORS];
