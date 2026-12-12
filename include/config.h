@@ -44,7 +44,7 @@
 
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
-#define LEG_STAND_Y_MM           230.0f  
+#define LEG_STAND_Y_MM           280.0f  
 #define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  /* steps/s of the motor that has furthest to go */
 #define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING /* steps/s^2, same motor */
 
