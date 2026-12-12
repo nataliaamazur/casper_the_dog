@@ -17,22 +17,24 @@ void loop() {
 */
 
 #include <Arduino.h>
-
 #include "soil_sensor.h"
 
 void setup() {
-    Serial.begin(115200);
-    delay(1000);
+  Serial.begin(115200);
+  delay(1000);
 
-    soil_sensor_init();
-    Serial.println("SEN0308 raw ADC test");
+  soil_sensor_init();
+  Serial.println("SEN0308 ready. Type a command and press Enter.");
 }
 
 void loop() {
-    const int raw = soil_sensor_read_raw();
-    const float percentage = soil_sensor_read_moisture_pct();
-    Serial.printf("raw ADC: %d\n", raw);
-    Serial.printf("percentage: %.1f\n", percentage);
-    delay(1000);
+  if (Serial.available() > 0) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+
+    if (cmd.length() > 0) {
+      send_moisture_reading();
+    }
+  }
 }
 
