@@ -57,17 +57,17 @@ void soil_sensor_set_calibration(int dry, int wet) {
   calibration_set = true;
 }
 
-void send_moisture_reading(void) {
+void send_moisture_reading(Print &out) {
   const int raw = soil_sensor_read_raw();
   if (raw < 0) {
-    Serial.println("[soil] Raw ADC unavailable");
+    out.println("[soil] Raw ADC unavailable");
     return;
   }
 
   if (!calibration_set || raw_wet == raw_dry) {
-    Serial.print("Raw ADC: ");
-    Serial.print(raw);
-    Serial.println(" | Moisture: Set RAW_DRY and RAW_WET first");
+    out.print("Raw ADC: ");
+    out.print(raw);
+    out.println(" | Moisture: Set RAW_DRY and RAW_WET first");
     return;
   }
 
@@ -75,9 +75,9 @@ void send_moisture_reading(void) {
   if (percent < 0.0f) percent = 0.0f;
   if (percent > 100.0f) percent = 100.0f;
 
-  Serial.print("Raw ADC: ");
-  Serial.print(raw);
-  Serial.print(" | Moisture: ");
-  Serial.print(percent, 1);
-  Serial.println("%");
+  out.print("Raw ADC: ");
+  out.print(raw);
+  out.print(" | Moisture: ");
+  out.print(percent, 1);
+  out.println("%");
 }
