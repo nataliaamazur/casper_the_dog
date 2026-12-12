@@ -33,8 +33,9 @@ typedef enum {
     ERR_OBSTACLE_BLOCKED,
     ERR_SOIL_SENSOR,
     ERR_MOTION_TIMEOUT,
-    ERR_LEG_COMMAND,        /* a leg target was unreachable / outside joint limits */
-    ERR_USER_STOP           /* emergency stop from the serial console or the PC */
+    ERR_LEG_COMMAND,        // a leg target was unreachable / outside joint limits 
+    ERR_USER_STOP,          // emergency stop from the serial console or the PC 
+    ERR_SWITCH_EXPANDER     // the MCP23017 with the limit switches does not answer
 } ErrorCode;
 
 typedef struct {

@@ -9,7 +9,7 @@
   For each motor: drive slowly towards its switch -> when it clicks, declare
   "this step count = the home angle" -> back off a little.
   A motor with no switch configured is assumed to have been placed at its home
-  angle by hand before power-up (handy while the switches aren't mounted yet). */
+  angle by hand before power-up. */
 
 typedef enum { H_IDLE, H_NEXT, H_CLEAR, H_SEEK, H_BACKOFF, H_DONE, H_FAILED } HomingState;
 
@@ -39,7 +39,7 @@ void homing_update(void) {
         if (!stepper_is_present(cur)) return;          /* skip, next call moves on */
         dir = leg_motor_homing_dir(cur);
 
-        if (!limit_switch_is_present(cur)) {
+        if (!limit_switch_is_present(cur, SWITCH_FOLD)) {
             stepper_set_position(cur, leg_motor_home_steps(cur));
             leg_set_motor_homed(cur, true);
             Serial.printf("[homing] motor %d: no switch, ASSUMING it is at its home angle\n", cur);
@@ -47,7 +47,7 @@ void homing_update(void) {
         }
         stepper_set_speed(cur, HOMING_SPEED);
         stepper_set_accel(cur, HOMING_ACCEL);
-        if (limit_switch_is_pressed(cur)) {            /* already on the switch: move off first */
+        if (limit_switch_is_pressed(cur, SWITCH_FOLD)) {            /* already on the switch: move off first */
             stepper_move_by(cur, -dir * HOMING_BACKOFF_STEPS * 3);
             st = H_CLEAR;
         } else {
@@ -59,13 +59,13 @@ void homing_update(void) {
 
     case H_CLEAR:
         if (stepper_is_running(cur)) break;
-        if (limit_switch_is_pressed(cur)) { fail("switch still pressed after moving off (stuck/wiring?)"); break; }
+        if (limit_switch_is_pressed(cur, SWITCH_FOLD)) { fail("switch still pressed after moving off (stuck/wiring?)"); break; }
         stepper_move_by(cur, dir * HOMING_MAX_STEPS);
         st = H_SEEK;
         break;
 
     case H_SEEK:
-        if (limit_switch_is_pressed(cur)) {
+        if (limit_switch_is_pressed(cur, SWITCH_FOLD)) {
             stepper_set_position(cur, leg_motor_home_steps(cur));   /* stops immediately */
             stepper_move_by(cur, -dir * HOMING_BACKOFF_STEPS);
             st = H_BACKOFF;
