@@ -109,14 +109,16 @@ void stepper_stop_all(void) {
     for (int m = 0; m < NUM_MOTORS; m++) if (ok(m)) stepper_set_position(m, counter(m));
 }
 
-/* ---- limit_switch.h: pressed once the true position reaches the switch ---- */
-void limit_switch_init(void) {}
-bool limit_switch_is_present(int m) { return ok(m); }
-bool limit_switch_is_pressed(int m) {
-    if (!ok(m)) return false;
+// ---- limit_switch.h: fold switch pressed once the true position reaches it, no stretch switch ---- 
+bool limit_switch_init(void) { return true; }
+void limit_switch_update(void) {}
+bool limit_switch_is_present(int m, SwitchEnd e) { return ok(m) && e == SWITCH_FOLD; }
+bool limit_switch_is_pressed(int m, SwitchEnd e) {
+    if (!ok(m) || e != SWITCH_FOLD) return false;
     long past = (true_steps(m) - leg_motor_home_steps(m)) * leg_motor_homing_dir(m);
     return past >= 0;
 }
+const char *limit_switch_end_str(SwitchEnd e) { return e == SWITCH_FOLD ? "fold" : "stretch"; }
 
 // ---- ultrasonic.h: no sensor in the simulation, so it never sees an obstacle ----
 void  ultrasonic_init(void) {}

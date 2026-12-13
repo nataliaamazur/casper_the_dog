@@ -66,18 +66,20 @@ static void stand_all_legs(void) {
 
 void sm_init(void) {
     stepper_init();
-    limit_switch_init();
+    bool switches_ok = limit_switch_init();
     leg_init();
     obstacle_init();           // also starts the ultrasonic sensor
     console_init();
     state = STATE_INIT;
     error = ERR_NONE;
+    if (!switches_ok) sm_raise_error(ERR_SWITCH_EXPANDER);
     home_requested = AUTO_HOME_ON_BOOT;
     Serial.println("[sm] INIT. Type 'help' in the serial monitor.");
 }
 
 void sm_update(void) {
     stepper_update();          /* keep this first and fast: it makes the step pulses */
+    limit_switch_update();     // read + debounce all switches
     obstacle_update();         // non-blocking: triggers/reads the ultrasonic, updates the status
     console_update();
 
@@ -289,6 +291,7 @@ const char *sm_error_str(ErrorCode e) {
     case ERR_MOTION_TIMEOUT:   return "motion timeout";
     case ERR_LEG_COMMAND:      return "leg command refused";
     case ERR_USER_STOP:        return "user stop";
+    case ERR_SWITCH_EXPANDER:  return "switch expander not found";
     }
     return "?";
 }
