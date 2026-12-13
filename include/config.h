@@ -23,11 +23,11 @@
 #define NUM_MOTORS               (NUM_LEGS * MOTORS_PER_LEG)
 
 /* ---------- Motors ---------- */
-#define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
-#define MICROSTEPPING            16      /* A4988 MS1-3 setting */
-#define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
-#define MAX_STEP_SPEED           2000.0f*MICROSTEPPING /* steps/s */
-#define MAX_STEP_ACCEL           4000.0f*MICROSTEPPING /* steps/s^2 */
+#define STEPS_PER_REV            200     // FIT0278 is 1.8 deg 
+#define MICROSTEPPING            16      // A4988 MS1-3 setting 
+#define CAPSTAN_RATIO            8.0f    
+#define MAX_STEP_SPEED           2000.0f*MICROSTEPPING // steps/s 
+#define MAX_STEP_ACCEL           4000.0f*MICROSTEPPING // steps/s^2 
 
 /* ---------- Leg geometry (mm) ---------- */
 #define LEG_UPPER        101.98f
@@ -43,10 +43,10 @@
 #define LIMIT_SWITCH_DEBOUNCE_MS 5
 
 /* ---------- Leg motion ---------- */
-#define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
+#define LEG_STAND_X_MM           0.0f    // standing foot position, leg frame (y points DOWN) 
 #define LEG_STAND_Y_MM           280.0f  
-#define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  /* steps/s of the motor that has furthest to go */
-#define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING /* steps/s^2, same motor */
+#define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  // steps/s of the motor that has furthest to go 
+#define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING // steps/s^2, same motor 
 
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
@@ -64,14 +64,18 @@
 
 /* ---------- Ultrasonic ---------- */
 #define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)
-#define BATTERY_LOW_VOLTAGE      6.4f    /* TODO: depends on battery chemistry */
+#define BATTERY_LOW_VOLTAGE      6.4f    // TODO: depends on battery 
 #define WIFI_LOST_TIMEOUT_MS     5000
 
 /* ---------- Mission ---------- */
 #define MAX_FIELD_SIZE_M         4.0f
 #define MIN_SAMPLE_POINTS        2
 #define MAX_SAMPLE_POINTS        25
-#define SAMPLE_CELL_SIZE_M       1.0f    /* accuracy of 1 m^2 */
+#define SAMPLE_CELL_SIZE_M       1.0f    // accuracy of 1 m^2 
+#define WALK_MM_PER_CYCLE        (2.0f * STEP_LENGTH_MM)  // both leg teams push once per cycle. TODO: measure
+#define ARRIVE_DISTANCE_M        0.10f   // this close to a point counts as "there"
+#define MIN_TURN_DEG             (0.6f * GAIT_TURN_DEG_PER_STEP)  // ignore smaller direction errors
+#define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 
 /* ---------- WiFi ---------- */
 #define WIFI_SSID                "casper-net"
