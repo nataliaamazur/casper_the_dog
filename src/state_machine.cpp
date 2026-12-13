@@ -8,6 +8,8 @@
 #include "console.h"
 #include "obstacle.h"
 #include "gait.h"
+#include "imu.h"
+#include "balance.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -18,6 +20,11 @@
 static RobotState state = STATE_INIT;
 static ErrorCode  error = ERR_NONE;
 static bool       home_requested = false;
+// ---- real walking ----
+static bool  walk_requested = false;
+static bool  walk_mode      = false;   // true = all legs walking, false = one-leg test
+static int   walk_steps     = 0;
+static float turn_deg       = 0.0f;    // 0 = walk forward
 
 /* ---- temporary one-leg test ---- */
 static int  test_leg = 0;
@@ -28,7 +35,7 @@ static const int TEST_SUBDIV = 4;                 /* straight-line pieces per si
 static const int TEST_POINTS = 4 * TEST_SUBDIV;
 static unsigned long start_walk_ms = 0;
 static unsigned long last_gait_ms = 0;
-static const unsigned long gait_cycle_ms = 2000;
+static const unsigned long gait_cycle_ms = GAIT_CYCLE_MS;
 
 static Point2D test_path(int i) {
     const float sx = LEG_STAND_X_MM, sy = LEG_STAND_Y_MM;
@@ -95,6 +102,24 @@ void sm_update(void) {
         break;
 
     case STATE_READY:
+            if (walk_requested) {
+            walk_requested = false;
+
+            gait_init();              // reset the clock first
+            balance_init();
+
+            if (turn_deg != 0.0f) {
+                gait_turn(turn_deg);
+            } else {
+                gait_walk_steps(walk_steps);
+            }
+
+            walk_mode    = true;
+            last_gait_ms = 0;
+            enter(STATE_WALK);
+            break;
+        }
+
         if (test_requested) {
             test_requested = false;
             gait_init();
@@ -106,22 +131,70 @@ void sm_update(void) {
         }
         break;
 
-    case STATE_WALK:                           /* !!!TEMPORARY!!!: one-leg test */
-        // TODO when the real gait walks the robot: on OBSTACLE_BLOCKED stop stepping forward,
-        // turn by obstacle_get_avoid_turn_deg(), look again; on OBSTACLE_NEAR plan that turn.
-        // (Not done here: this test only moves one leg in the air.)
-            if (millis() - start_walk_ms >= (unsigned long)test_cycles * gait_cycle_ms){
-                leg_set_foot(test_leg, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
-                enter(STATE_READY);
-                break;
+     case STATE_WALK:
+
+        // ---------- real walking: all 4 legs ----------
+        if (walk_mode) {
+
+            if (millis() - last_gait_ms >= 20) {   // new targets 50 times a second
+                last_gait_ms = millis();
+
+                // balance: tilt -> height correction for each leg
+                balance_update(imu_get_tilt());
+
+                if (balance_is_unsafe()) {
+                    walk_mode = false;
+                    sm_raise_error(ERR_TILT_EXCEEDED);   // stops the motors
+                    break;
+                }
+
+                for (int leg = 0; leg < NUM_LEGS; leg++) {
+                    gait_set_leg_height_offset(leg, balance_get_leg_offset(leg));
+                }
+
+                // gait: where each foot should be now
+                Point2D feet[NUM_LEGS];
+                gait_update(feet);
+
+                for (int leg = 0; leg < NUM_LEGS; leg++) {
+
+                    LegResult r = leg_set_foot(leg, feet[leg]);
+
+                    if (r != LEG_OK) {
+                        Serial.printf("[sm] leg %d (%.1f, %.1f): %s\n", leg, feet[leg].x, feet[leg].y, leg_result_str(r));
+                        walk_mode = false;
+                        sm_raise_error(ERR_LEG_COMMAND);
+                        break;
+                    }
+                }
+
+                if (walk_mode && !gait_is_busy()) {   // all steps done
+                    walk_mode = false;
+                    stand_all_legs();
+                    enter(STATE_READY);
+                }
             }
-            
-            if (millis() - last_gait_ms >= 20) {
+
+            // TODO obstacles: on OBSTACLE_BLOCKED stop, turn by obstacle_get_avoid_turn_deg(), look again
+            break;
+        }
+
+        // ---------- one-leg test (command 't'), no balance ----------
+        if (millis() - start_walk_ms >= (unsigned long)test_cycles * gait_cycle_ms) {
+            leg_set_foot(test_leg, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
+            gait_stand();
+            enter(STATE_READY);
+            break;
+        }
+
+        if (millis() - last_gait_ms >= 20) {
             last_gait_ms = millis();
 
             Point2D feet[NUM_LEGS];
             gait_update(feet);
+
             LegResult r = leg_set_foot(test_leg, feet[test_leg]);
+
             if (r != LEG_OK) {
                 Serial.printf("[sm] test point (%.1f, %.1f): %s\n", feet[test_leg].x, feet[test_leg].y, leg_result_str(r));
                 sm_raise_error(ERR_LEG_COMMAND);
@@ -145,6 +218,8 @@ ErrorCode  sm_get_error(void) { return error; }
 
 void sm_raise_error(ErrorCode code) {
     stepper_stop_all();        /* position counters are kept, so tracking survives an e-stop */
+    walk_mode = false;         // stop walking
+    gait_stand();              // reset the gait clock
     error = code;
     Serial.printf("[sm] ERROR: %s\n", sm_error_str(code));
     if (state != STATE_ERROR) enter(STATE_ERROR);
@@ -171,6 +246,21 @@ void sm_request_leg_test(int leg, int cycles) {
     test_leg = leg;
     test_cycles = cycles > 0 ? cycles : 1;
     test_requested = true;
+}
+
+void sm_request_walk(int steps) {
+    if (state != STATE_READY)       { Serial.println("[sm] walk needs READY (home first)"); return; }
+    if (!leg_all_present_homed())   { Serial.println("[sm] not all legs homed"); return; }
+    walk_steps     = steps > 0 ? steps : 1;
+    turn_deg       = 0.0f;
+    walk_requested = true;
+}
+
+void sm_request_turn(float angle_deg) {
+    if (state != STATE_READY)       { Serial.println("[sm] turn needs READY (home first)"); return; }
+    if (!leg_all_present_homed())   { Serial.println("[sm] not all legs homed"); return; }
+    turn_deg       = angle_deg;
+    walk_requested = true;
 }
 
 const char *sm_state_str(RobotState s) {

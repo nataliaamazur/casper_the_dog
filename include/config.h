@@ -55,6 +55,9 @@
 #define STEP_TIME_MS        600                  // time ONE leg spends in the air
 #define GAIT_CYCLE_MS       (4 * STEP_TIME_MS)   // the 4 legs lift one after another
 #define GAIT_STANCE_PART    0.75f                // always 3 feet down
+#define BALANCE_GAIN        0.5f     // mm of correction per degree, per second (start small) 
+#define BALANCE_MAX_MM      10.0f    // biggest height change per leg
+#define BALANCE_DEADBAND    1.0f     // ignore tilt smaller than this (degrees)
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f
