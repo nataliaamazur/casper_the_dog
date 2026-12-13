@@ -109,6 +109,12 @@ static void execute(char *cmd) {
     case 't':
         if (sscanf(cmd + 1, "%d %d", &i1, &i2) == 2) sm_request_leg_test(i1, i2);
         break;
+    case 'w':
+        if (sscanf(cmd + 1, "%d", &i1) == 1) sm_request_walk(i1);
+        break;
+    case 'q':
+        if (sscanf(cmd + 1, "%f", &f1) == 1) sm_request_turn(f1);
+        break;
     case 'k':
         if (sscanf(cmd + 1, "%f %f", &f1, &f2) == 2) kin_check(f1, f2);
         break;

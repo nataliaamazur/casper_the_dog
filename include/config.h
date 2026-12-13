@@ -8,8 +8,8 @@
  * or sharing the DIR lines. */
 #define PIN_STEP_BASE_UNUSED     -1   /* per-motor pins live in the arrays below */
 #define PIN_MOTOR_ENABLE         -1   /* A4988 EN pin (can be shared by all drivers) */
-#define PIN_IMU_SDA              -1
-#define PIN_IMU_SCL              -1
+#define PIN_IMU_SDA              8
+#define PIN_IMU_SCL              9
 #define PIN_ULTRASONIC_TRIG      4   // HC-SR04 TRIG, direct to the ESP32
 #define PIN_ULTRASONIC_ECHO      5   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
