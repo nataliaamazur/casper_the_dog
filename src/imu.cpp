@@ -18,20 +18,7 @@ mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
 
 void imu_update(){
 
-sensors_event_t a, g, temp;
-mpu.getEvent(&a, &g, &temp);
 
-Serial.print("Accel X: "); Serial.print(a.acceleration.x);
-Serial.print("Accel Y: "); Serial.print(a.acceleration.y);
-Serial.print("Accel Z: "); Serial.print(a.acceleration.z);
-
-Serial.print("Gyro X: "); Serial.print(g.gyro.x);
-Serial.print("Gyro Y: "); Serial.print(g.gyro.y);
-Serial.print("Gyro Z: "); Serial.print(g.gyro.z);
-
-Serial.println("-------------");
-
-delay(500);
 
 
 }
