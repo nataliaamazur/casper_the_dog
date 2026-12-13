@@ -10,6 +10,8 @@
 #include "kinematics.h"
 #include "ultrasonic.h"
 #include "obstacle.h"
+#include "mission.h"
+#include "path_planner.h"
 
 static char   line[64];
 static size_t len = 0;
@@ -31,7 +33,10 @@ static void help(void) {
         "  t <leg> <cycles>  step-in-the-air test on one leg (READY only)\n"
         "  k <x> <y>         kinematics check only (IK -> steps -> FK), nothing moves\n"
         "  u                 ultrasonic: print distance and obstacle status once\n"
-        "  u 1 / u 0         ultrasonic: start / stop printing it 5x per second");
+        "  u 1 / u 0         ultrasonic: start / stop printing it 5x per second\n"
+        "  m <w> <h>         mission: suggest how many points fit a (w x h) m field\n"
+        "  m <w> <h> <n>     mission: plan n sample points\n"
+        "  m                 mission: dry run, prints every action, nothing moves");
 }
 
 static void print_ultrasonic(void) {
@@ -74,6 +79,56 @@ static void report(LegResult r) {
     Serial.printf("  -> %s\n", leg_result_str(r));
 }
 
+// Plays the whole mission in memory and prints every action, nothing moves
+static void mission_dry_run(void) {
+    if (!mission_start()) { Serial.println("  no field yet, type: m <width> <height> <points>"); return; }
+
+    float cycles = 0;                                // gait cycles so far, to estimate the time
+    for (int i = 0; i < 1000; i++) {                 // limit, so a bug can't leave the robot hanging
+        MissionAction a = mission_next_action();
+        Position p = mission_get_position();
+
+        if (a.type == ACTION_TURN) {
+            Serial.printf("  TURN  %+.0f deg\n", a.value);
+            cycles += fabsf(a.value) / GAIT_TURN_DEG_PER_STEP;
+        } else if (a.type == ACTION_WALK) {
+            Serial.printf("  WALK  %.0f cycles\n", a.value);
+            cycles += a.value;
+        } else if (a.type == ACTION_PROBE) {
+            Serial.printf("  PROBE at (%.2f, %.2f) m\n", p.x_m, p.y_m);
+        } else {
+            Serial.printf("  DONE  at (%.2f, %.2f) m, %d%% probed, about %.1f min of walking\n",
+                          p.x_m, p.y_m, mission_get_completion_pct(), cycles * GAIT_CYCLE_MS / 60000.0f);
+            return;
+        }
+        mission_action_done(a);                      // pretend the robot did it
+    }
+    Serial.println("  stopped after 1000 actions, something is wrong");
+}
+
+static void mission_command(const char *args) {
+    float w, h; int n;
+    int count = sscanf(args, "%f %f %d", &w, &h, &n);   // how many numbers were typed
+
+    if (count < 2) { mission_dry_run(); return; }
+
+    if (w <= 0 || h <= 0 || w > MAX_FIELD_SIZE_M || h > MAX_FIELD_SIZE_M) {
+        Serial.printf("  field must be between 0 and %.0f m per side, got %.1f x %.1f. Try again.\n",
+                      MAX_FIELD_SIZE_M, w, h);
+        return;
+    }
+    if (count == 2) {
+        Serial.printf("  suggested: %d points (allowed %d-%d). Type 'm %.1f %.1f <points>' to plan.\n",
+                      planner_suggest_points(w, h), MIN_SAMPLE_POINTS, MAX_SAMPLE_POINTS, w, h);
+        return;
+    }
+    if (!mission_set_field(w, h, n)) {
+        Serial.printf("  points must be %d-%d, got %d. Try again.\n", MIN_SAMPLE_POINTS, MAX_SAMPLE_POINTS, n);
+        return;
+    }
+    Serial.printf("  planned %d points in a %.1f x %.1f m field. Type 'm' for a dry run.\n", n, w, h);
+}
+
 static void execute(char *cmd) {
     int i1, i2; float f1, f2;
     RobotState st = sm_get_state();
@@ -111,6 +166,10 @@ static void execute(char *cmd) {
         break;
     case 'k':
         if (sscanf(cmd + 1, "%f %f", &f1, &f2) == 2) kin_check(f1, f2);
+        break;
+    case 'm':
+        if (st != STATE_INIT && st != STATE_READY) { Serial.println("  mission only in INIT/READY"); break; }
+        mission_command(cmd + 1);
         break;
     case 'u':
         if (sscanf(cmd + 1, "%d", &i1) == 1) us_live = (i1 != 0);

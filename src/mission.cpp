@@ -64,9 +64,66 @@ bool mission_set_field(float width_m, float height_m, int num_points) {
 
 bool mission_start(void) {
     if (field_points == 0) return false;
-    planner_generate_grid(field_w, field_h, field_points);    // again, so every run starts at point 1
+    planner_generate_grid(field_w, field_h, field_points);    // resets the planner, so every run starts at point 1
     pos         = {0, 0, 0};                                  // in the corner, facing along the width
     points_done = 0;
     choose_next_target();
     return true;
 }
+
+MissionAction mission_next_action(void) {
+    if (phase == PHASE_IDLE) return { ACTION_NONE, 0 };
+    if (phase == PHASE_DONE) return { ACTION_DONE, 0 };
+
+    float distance = distance_to_target();
+
+    // 1. Already there?
+    if (distance <= ARRIVE_DISTANCE_M) {
+        if (phase == PHASE_GO_TO_POINT) return { ACTION_PROBE, 0 };
+        phase = PHASE_DONE;                                   // robot was going home
+        return { ACTION_DONE, 0 };
+    }
+
+    // 2. Not facing the target? Turn. The gait can only turn in whole cycles, so round to that
+    float turn = turn_to_target();
+    if (fabsf(turn) > MIN_TURN_DEG) {       //fabsf gives absolute value
+        return { ACTION_TURN, roundf(turn / GAIT_TURN_DEG_PER_STEP) * GAIT_TURN_DEG_PER_STEP };
+    }
+
+    // 3. Facing it: walk, but not too far at once, so the direction gets checked again
+    float walk_m = fminf(distance, MAX_WALK_M);     //fminf takes smaller value
+    return { ACTION_WALK, roundf(walk_m / METERS_PER_CYCLE) };
+}
+
+void mission_action_done(MissionAction done) {
+    switch (done.type) {
+    case ACTION_TURN:
+        pos.heading_deg = deg_in_range(pos.heading_deg + done.value);
+        break;
+
+    case ACTION_WALK: {
+        float meters  = done.value * METERS_PER_CYCLE;
+        float heading = pos.heading_deg * M_PI / 180.0f;      // cosf and sinf need radians
+        pos.x_m += meters * cosf(heading);
+        pos.y_m += meters * sinf(heading);
+        break;
+    }
+
+    case ACTION_PROBE:
+        points_done++;
+        choose_next_target();
+        break;
+
+    case ACTION_NONE:
+    case ACTION_DONE:
+        break;
+    }
+}
+
+Position mission_get_position(void) { return pos; }
+
+int mission_get_completion_pct(void) {
+    return field_points > 0 ? 100 * points_done / field_points : 0;
+}
+
+bool mission_is_finished(void) { return phase == PHASE_DONE; }

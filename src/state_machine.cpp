@@ -8,6 +8,7 @@
 #include "console.h"
 #include "obstacle.h"
 #include "gait.h"
+#include "mission.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -62,6 +63,7 @@ void sm_init(void) {
     limit_switch_init();
     leg_init();
     obstacle_init();           // also starts the ultrasonic sensor
+    mission_init();
     console_init();
     state = STATE_INIT;
     error = ERR_NONE;

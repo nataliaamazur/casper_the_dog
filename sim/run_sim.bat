@@ -7,7 +7,7 @@ cd /d "%~dp0.."
 if not exist .pio\sim mkdir .pio\sim
 
 g++ -std=gnu++17 -Wall -Wextra -O1 -Isim -Iinclude ^
-    src\kinematics.cpp src\leg.cpp src\homing.cpp src\state_machine.cpp src\console.cpp src\obstacle.cpp ^
+    src\kinematics.cpp src\leg.cpp src\homing.cpp src\state_machine.cpp src\console.cpp src\obstacle.cpp src\gait.cpp src\mission.cpp src\path_planner.cpp^
     sim\sim.cpp sim\sim_main.cpp -o .pio\sim\leg_sim.exe
 if errorlevel 1 (
     echo.
