@@ -27,6 +27,12 @@ static bool  walk_mode      = false;   // true = all legs walking, false = one-l
 static int   walk_steps     = 0;
 static float turn_deg       = 0.0f;    // 0 = walk forward
 
+// ---- mission ----
+static bool          mission_requested = false;
+static bool          mission_running   = false;
+static MissionAction action            = { ACTION_NONE, 0 };   // what the robot is doing right now
+static unsigned long probe_start_ms    = 0;
+
 /* ---- temporary one-leg test ---- */
 static int  test_leg = 0;
 static int  test_cycles = 0;
@@ -62,6 +68,53 @@ static void stand_all_legs(void) {
         if (!leg_is_homed(l)) continue;
         LegResult r = leg_set_foot(l, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
         if (r != LEG_OK) Serial.printf("[sm] leg %d stand failed: %s\n", l, leg_result_str(r));
+    }
+}
+
+// Starts the gait with all legs: a turn if turn_deg is not 0, otherwise walk_steps forward
+static void start_walk(void) {
+    gait_init();              // reset the clock first
+
+    if (turn_deg != 0.0f) {
+        gait_turn(turn_deg);
+    } else {
+        gait_walk_steps(walk_steps);
+    }
+
+    walk_mode    = true;
+    last_gait_ms = 0;
+    if (state != STATE_WALK) enter(STATE_WALK);
+}
+
+// Asks the mission what to do now, and starts doing it
+static void next_mission_action(void) {
+    action = mission_next_action();
+
+    switch (action.type) {
+    case ACTION_TURN:
+        Serial.printf("[mission] turn %+.0f deg\n", action.value);
+        turn_deg = action.value;
+        start_walk();
+        break;
+
+    case ACTION_WALK:
+        Serial.printf("[mission] walk %.0f cycles\n", action.value);
+        turn_deg   = 0.0f;
+        walk_steps = (int)action.value;
+        start_walk();
+        break;
+
+    case ACTION_PROBE:
+        stand_all_legs();
+        probe_start_ms = millis();
+        enter(STATE_PROBE);
+        break;
+
+    case ACTION_NONE:
+    case ACTION_DONE:
+        stand_all_legs();
+        enter(STATE_FINISH);
+        break;
     }
 }
 
@@ -106,21 +159,18 @@ void sm_update(void) {
         break;
 
     case STATE_READY:
-            if (walk_requested) {
-            walk_requested = false;
-
-            gait_init();              // reset the clock first
+        if (mission_requested) {
+            mission_requested = false;
+            mission_running   = true;
             balance_init();
+            next_mission_action();
+            break;
+        }
 
-            if (turn_deg != 0.0f) {
-                gait_turn(turn_deg);
-            } else {
-                gait_walk_steps(walk_steps);
-            }
-
-            walk_mode    = true;
-            last_gait_ms = 0;
-            enter(STATE_WALK);
+        if (walk_requested) {
+            walk_requested = false;
+            balance_init();
+            start_walk();
             break;
         }
 
@@ -139,6 +189,12 @@ void sm_update(void) {
 
         // ---------- real walking: all 4 legs ----------
         if (walk_mode) {
+
+            // too close to something while walking forward: stop (until AVOID is merged)
+            if (turn_deg == 0.0f && obstacle_get_status() == OBSTACLE_BLOCKED) {
+                sm_raise_error(ERR_OBSTACLE_BLOCKED);
+                break;
+            }
 
             if (millis() - last_gait_ms >= 20) {   // new targets 50 times a second
                 last_gait_ms = millis();
@@ -161,6 +217,7 @@ void sm_update(void) {
                 gait_update(feet);
 
                 for (int leg = 0; leg < NUM_LEGS; leg++) {
+                    if (!leg_is_present(leg)) continue;      // not wired yet, so we can test with fewer legs
 
                     LegResult r = leg_set_foot(leg, feet[leg]);
 
@@ -174,12 +231,17 @@ void sm_update(void) {
 
                 if (walk_mode && !gait_is_busy()) {   // all steps done
                     walk_mode = false;
-                    stand_all_legs();
-                    enter(STATE_READY);
+
+                    if (mission_running) {
+                        mission_action_done(action);   // update the position
+                        next_mission_action();
+                    } else {
+                        stand_all_legs();
+                        enter(STATE_READY);
+                    }
                 }
             }
 
-            // TODO obstacles: on OBSTACLE_BLOCKED stop, turn by obstacle_get_avoid_turn_deg(), look again
             break;
         }
 
@@ -208,8 +270,20 @@ void sm_update(void) {
         }
         break;
 
-    case STATE_PROBE:          /* TODO: lower probe servo, wait, read soil sensor, log */
-    case STATE_FINISH:         /* TODO: stand, report to PC */
+    case STATE_PROBE:
+        // TODO: lower the probe, read the soil sensor, log it. For now the robot only stands still
+        if (millis() - probe_start_ms >= PROBE_TIME_MS) {
+            Position p = mission_get_position();
+            Serial.printf("[mission] probed at (%.2f, %.2f) m\n", p.x_m, p.y_m);
+            mission_action_done(action);               // counts the point, picks the next one
+            next_mission_action();
+        }
+        break;
+
+    case STATE_FINISH:         // TODO: report to the PC
+        Serial.printf("[mission] finished, %d%% of the points probed\n", mission_get_completion_pct());
+        mission_running = false;
+        enter(STATE_READY);
         break;
 
     case STATE_ERROR:
@@ -223,6 +297,8 @@ ErrorCode  sm_get_error(void) { return error; }
 void sm_raise_error(ErrorCode code) {
     stepper_stop_all();        /* position counters are kept, so tracking survives an e-stop */
     walk_mode = false;         // stop walking
+    mission_running   = false; // the mission must be started again from the corner
+    mission_requested = false;
     gait_stand();              // reset the gait clock
     error = code;
     Serial.printf("[sm] ERROR: %s\n", sm_error_str(code));
@@ -265,6 +341,13 @@ void sm_request_turn(float angle_deg) {
     if (!leg_all_present_homed())   { Serial.println("[sm] not all legs homed"); return; }
     turn_deg       = angle_deg;
     walk_requested = true;
+}
+
+void sm_request_mission(void) {
+    if (state != STATE_READY)       { Serial.println("[sm] mission needs READY (home first)"); return; }
+    if (!leg_all_present_homed())   { Serial.println("[sm] not all legs homed"); return; }
+    if (!mission_start())           { Serial.println("[sm] no field yet, type: m <width> <height> <points>"); return; }
+    mission_requested = true;
 }
 
 const char *sm_state_str(RobotState s) {

@@ -19,6 +19,7 @@ void       sm_request_home(void);                    /* INIT -> HOMING */
 void       sm_request_leg_test(int leg, int cycles); /* READY -> WALK, steps one leg in the air */
 void       sm_request_walk(int steps);                 // READY -> WALK, all 4 legs forward
 void       sm_request_turn(float angle_deg);           // READY -> WALK, turn in place (+ = counter-clockwise)
+void       sm_request_mission(void);                  // READY -> runs the planned mission
 void       sm_clear_error(void);                     /* ERROR -> READY (or INIT if not homed) */
 
 #endif

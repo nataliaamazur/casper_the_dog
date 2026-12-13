@@ -79,6 +79,7 @@
 #define ARRIVE_DISTANCE_M        0.10f   // this close to a point counts as "there"
 #define MIN_TURN_DEG             (0.6f * GAIT_TURN_DEG_PER_STEP)  // ignore smaller direction errors
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
+#define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
 /* ---------- WiFi ---------- */
 #define WIFI_SSID                "casper-net"

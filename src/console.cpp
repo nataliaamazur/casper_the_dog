@@ -36,7 +36,8 @@ static void help(void) {
         "  u 1 / u 0         ultrasonic: start / stop printing it 5x per second\n"
         "  m <w> <h>         mission: suggest how many points fit a (w x h) m field\n"
         "  m <w> <h> <n>     mission: plan n sample points\n"
-        "  m                 mission: dry run, prints every action, nothing moves");
+        "  m                 mission: dry run, prints every action, nothing moves\n"
+        "  g                 mission: GO, the robot really walks it (READY only)");
 }
 
 static void print_ultrasonic(void) {
@@ -180,6 +181,7 @@ static void execute(char *cmd) {
         if (st != STATE_INIT && st != STATE_READY) { Serial.println("  mission only in INIT/READY"); break; }
         mission_command(cmd + 1);
         break;
+    case 'g': sm_request_mission(); break;
     case 'u':
         if (sscanf(cmd + 1, "%d", &i1) == 1) us_live = (i1 != 0);
         else print_ultrasonic();
