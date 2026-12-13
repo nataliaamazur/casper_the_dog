@@ -90,7 +90,7 @@ return swingPhase ((phase-stance_part)/(1.0f-stance_part));
 
 void gait_update(Point2D feet[NUM_LEGS])
 {
-    // how much time has passed?
+    //how much time has passed?
     unsigned long current_time = millis();
     float dt = (float)(current_time - last_time);
     last_time = current_time;
@@ -98,14 +98,14 @@ void gait_update(Point2D feet[NUM_LEGS])
     if (dt > 100.0f)
     {
         dt = 0.0f;     //were idle, don't jump ahead
-    } // end if dt too big
+    } //end if dt too big
 
     //not walking? all legs stand, the clock doesn't move
     if (!walking)
     {
         fill_stand(feet);
         return;
-    } // end if not walking
+    } //end if not walking
 
     //move the clock forward
     global_t += dt / cycle_time_ms;
@@ -128,21 +128,21 @@ void gait_update(Point2D feet[NUM_LEGS])
 
     for (int leg = 0; leg < NUM_LEGS; leg++)
     {
-        float phase = global_t + leg_offset[leg];   // each leg a quarter cycle apart
+        float phase = global_t + leg_offset[leg];   //each leg a quarter cycle apart
 
         if (phase >= 1.0f)
         {
             phase -= 1.0f;
-        } // end if phase wrap
+        } //end if phase wrap
 
-        Point2D p = foot_position(phase, GAIT_STANCE_PART);   // on the ground 75% of the time
+        Point2D p = foot_position(phase, GAIT_STANCE_PART);   //on the ground 75% of the time
 
-        feet[leg].x = LEG_STAND_X_MM + side_dir[leg] * p.x;   // -1 makes the leg step backward
+        feet[leg].x = LEG_STAND_X_MM + side_dir[leg] * p.x;   //-1 makes the leg step backward
         feet[leg].y = p.y + height_offset[leg];
 
-    } // end for each leg
+    } //end for each leg
 
-} // end gait_update
+} //end gait_update
 
 
 
@@ -167,7 +167,7 @@ void gait_walk_steps(int num_steps){
     for (int leg = 0; leg < NUM_LEGS; leg++)
     {
         side_dir[leg] = 1.0f;            //all legs forward
-    } // end for each leg
+    } //end for each leg
 
     steps_target = num_steps;
     steps_done   = 0;
@@ -241,15 +241,30 @@ int gait_swing_leg(void)   //which leg is in the air right now, -1 if none
         if (phase >= 1.0f)
         {
             phase -= 1.0f;
-        } //end if phase wrap
+        }//end if phase wrap
 
         if (walking && phase >= GAIT_STANCE_PART)
         {
             return leg;
-        } //end if in the air
+        }//end if in the air
 
-    } //end for each leg
+    }//end for each leg
 
     return -1;
 
 } //end gait_swing_leg
+
+int gait_get_steps_completed(void)   // for localization
+{
+    return steps_total;
+} //end gait_get_steps_completed
+
+
+void gait_set_leg_height_offset(int leg, float offset_mm)   // used by balance
+{
+    if (leg >= 0 && leg < NUM_LEGS)
+    {
+        height_offset[leg] = offset_mm;
+    } //end if valid leg
+
+} //end gait_set_leg_height_offset
