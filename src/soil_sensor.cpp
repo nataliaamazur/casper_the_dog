@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <LittleFS.h> //the filing system, that writes to the EEPROM of the ESP32
+
 #include "config.h"
 #include "soil_sensor.h"
 
@@ -46,6 +48,8 @@ float soil_sensor_read_moisture_pct(void) {
   return percent;
 }
 
+
+
 void soil_sensor_set_calibration(int dry, int wet) {
   if (dry == wet) {
     calibration_set = false;
@@ -56,6 +60,16 @@ void soil_sensor_set_calibration(int dry, int wet) {
   raw_wet = wet;
   calibration_set = true;
 }
+
+
+void log_reading_to_flash(int raw, float pct) {
+  File f = LittleFS.open("/log.csv", FILE_APPEND);
+  if (f) {
+    f.printf("%lu,%d,%.1f\n", millis(), raw, pct);
+    f.close();
+  }
+}
+
 
 void send_moisture_reading(Print &out) {
   const int raw = soil_sensor_read_raw();
@@ -80,4 +94,10 @@ void send_moisture_reading(Print &out) {
   out.print(" | Moisture: ");
   out.print(percent, 1);
   out.println("%");
+  log_reading_to_flash(raw, percent);
 }
+
+
+
+
+
