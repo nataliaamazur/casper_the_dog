@@ -3,10 +3,17 @@
 
 #include <stdbool.h>
 
-/* The 8 homing microswitches (one per motor), debounced. */
+/* Two microswitches per motor:
+SWITCH_FOLD     pressed when the leg is fully folded. Homing drives to this one.
+SWITCH_STRETCH  pressed when the leg is fully stretched. Only a safety end-stop.
+Call limit_switch_update() every loop; the other functions only return its results. */
 
-void limit_switch_init(void);
-bool limit_switch_is_present(int motor);   /* false if no pin configured for this motor */
-bool limit_switch_is_pressed(int motor);   /* debounced; poll it often (every loop) */
+typedef enum { SWITCH_FOLD, SWITCH_STRETCH } SwitchEnd;
+
+bool limit_switch_init(void);                              // false if the MCP23017 does not answer
+void limit_switch_update(void);                            // reads + debounces all switches, call every loop
+bool limit_switch_is_present(int motor, SwitchEnd end);    // false if no pin configured for it
+bool limit_switch_is_pressed(int motor, SwitchEnd end);    // debounced state
+const char *limit_switch_end_str(SwitchEnd end);           // "fold" / "stretch", for messages
 
 #endif

@@ -53,9 +53,12 @@ static void print_status(void) {
     Serial.printf("state=%s error=%s\n", sm_state_str(sm_get_state()), sm_error_str(sm_get_error()));
     for (int m = 0; m < NUM_MOTORS; m++) {
         if (!stepper_is_present(m)) continue;
-        Serial.printf("  motor %d: steps=%ld angle=%.1f deg homed=%d switch=%s\n",
+        Serial.printf("  motor %d: steps=%ld angle=%.1f deg homed=%d fold=%s stretch=%s\n",
                       m, stepper_get_position(m), leg_get_motor_angle(m), leg_is_motor_homed(m),
-                      limit_switch_is_present(m) ? (limit_switch_is_pressed(m) ? "PRESSED" : "open") : "none");
+                      limit_switch_is_present(m, SWITCH_FOLD)
+                          ? (limit_switch_is_pressed(m, SWITCH_FOLD) ? "PRESSED" : "open") : "none",
+                      limit_switch_is_present(m, SWITCH_STRETCH)
+                          ? (limit_switch_is_pressed(m, SWITCH_STRETCH) ? "PRESSED" : "open") : "none");
     }
     for (int l = 0; l < NUM_LEGS; l++) {
         if (!leg_is_present(l)) continue;
@@ -163,6 +166,12 @@ static void execute(char *cmd) {
         break;
     case 't':
         if (sscanf(cmd + 1, "%d %d", &i1, &i2) == 2) sm_request_leg_test(i1, i2);
+        break;
+    case 'w':
+        if (sscanf(cmd + 1, "%d", &i1) == 1) sm_request_walk(i1);
+        break;
+    case 'q':
+        if (sscanf(cmd + 1, "%f", &f1) == 1) sm_request_turn(f1);
         break;
     case 'k':
         if (sscanf(cmd + 1, "%f %f", &f1, &f2) == 2) kin_check(f1, f2);

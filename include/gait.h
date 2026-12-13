@@ -16,6 +16,7 @@ void gait_stand(void);                 /* move all feet to the standing pose */
 void gait_walk_steps(int num_steps);   /* walk forward */  
 void gait_turn(float angle_deg);       /* turn in place (+ = counter-clockwise) */
 void gait_stop(void);                  /* finish the current step, then stand */
+int gait_swing_leg(void);
 
 bool gait_is_busy(void);
 int  gait_get_steps_completed(void);   /* for localization */
