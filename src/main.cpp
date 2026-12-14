@@ -18,7 +18,7 @@ void loop() {
 
 #include <Arduino.h>
 
-#include "Wifi_OTA_comms.h"
+#include "WIFI_OTA_comms.h"
 #include "soil_sensor.h"
 
 void setup() {
