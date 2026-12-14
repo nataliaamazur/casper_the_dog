@@ -12,7 +12,7 @@
 #define PIN_IMU_SCL              -1
 #define PIN_ULTRASONIC_TRIG      4   // HC-SR04 TRIG, direct to the ESP32
 #define PIN_ULTRASONIC_ECHO      5   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
-#define PIN_SOIL_ADC             1
+#define PIN_SOIL_ADC             2
 #define PIN_BATTERY_ADC          -1
 #define PIN_PROBE_SERVO          -1
 #define PIN_BUZZER               -1
