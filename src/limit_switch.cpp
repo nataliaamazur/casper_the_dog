@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_MCP23X17.h>
+#include <Wire.h>
+#include <Adafruit_MCP23X17.h>
 #include "limit_switch.h"
 #include "config.h"
 #include <Adafruit_MCP23X17.h>
