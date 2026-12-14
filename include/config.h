@@ -1,15 +1,13 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-/* ---------- Pins (PLACEHOLDERS: fill in once wiring is decided) ----------
- * Heads-up: 8 motors x (STEP + DIR) = 16 pins, plus 8 switches, I2C, ultrasonic,
- * servo, ADCs, buzzer. On the ESP32-S3 N16R8, GPIO 35-37 are used by PSRAM and
- * must not be used. If you run out of pins, consider an I/O expander (MCP23017)
- * or sharing the DIR lines. */
-#define PIN_STEP_BASE_UNUSED     -1   /* per-motor pins live in the arrays below */
-#define PIN_MOTOR_ENABLE         -1   /* A4988 EN pin (can be shared by all drivers) */
-#define PIN_IMU_SDA              8
-#define PIN_IMU_SCL              9
+// ---------- Pins (PLACEHOLDERS: fill in once wiring is decided) ----------
+
+#define PIN_STEP_BASE_UNUSED     -1   // per-motor pins live in the arrays below 
+#define PIN_MOTOR_ENABLE         -1   // A4988 EN pin (can be shared by all drivers) 
+#define PIN_IMU_SDA              8    // shared with I/O expander
+#define PIN_IMU_SCL              9    // shared with I/O expander
+#define SWITCH_EXPANDER_ADDR     0x20
 #define PIN_ULTRASONIC_TRIG      4   // HC-SR04 TRIG, direct to the ESP32
 #define PIN_ULTRASONIC_ECHO      5   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
@@ -23,11 +21,11 @@
 #define NUM_MOTORS               (NUM_LEGS * MOTORS_PER_LEG)
 
 /* ---------- Motors ---------- */
-#define STEPS_PER_REV            200     /* FIT0278 is 1.8 deg */
-#define MICROSTEPPING            16      /* A4988 MS1-3 setting */
-#define CAPSTAN_RATIO            8.0f    /* TODO: output/motor ratio of the capstan */
-#define MAX_STEP_SPEED           2000.0f*MICROSTEPPING /* steps/s */
-#define MAX_STEP_ACCEL           4000.0f*MICROSTEPPING /* steps/s^2 */
+#define STEPS_PER_REV            200     // FIT0278 is 1.8 deg 
+#define MICROSTEPPING            16      // A4988 MS1-3 setting 
+#define CAPSTAN_RATIO            8.0f    // 
+#define MAX_STEP_SPEED           2000.0f*MICROSTEPPING // steps/s 
+#define MAX_STEP_ACCEL           4000.0f*MICROSTEPPING // steps/s^2 
 
 /* ---------- Leg geometry (mm) ---------- */
 #define LEG_UPPER        101.98f
@@ -44,10 +42,10 @@
 #define MCP_SWITCH_ADDR   0x20    // A0, A1, A2 all to GND
 
 /* ---------- Leg motion ---------- */
-#define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
+#define LEG_STAND_X_MM           0.0f    // standing foot position, leg frame (y points DOWN) 
 #define LEG_STAND_Y_MM           280.0f  
-#define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  /* steps/s of the motor that has furthest to go */
-#define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING /* steps/s^2, same motor */
+#define LEG_MOVE_SPEED           300.0f*MICROSTEPPING  // steps/s of the motor that has furthest to go 
+#define LEG_MOVE_ACCEL           1000.0f*MICROSTEPPING // steps/s^2, same motor 
 
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
@@ -70,14 +68,19 @@
 
 /* ---------- Ultrasonic ---------- */
 #define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)
-#define BATTERY_LOW_VOLTAGE      6.4f    /* TODO: depends on battery chemistry */
+#define BATTERY_LOW_VOLTAGE      6.4f    // TODO: depends on battery 
 #define WIFI_LOST_TIMEOUT_MS     5000
 
 /* ---------- Mission ---------- */
 #define MAX_FIELD_SIZE_M         4.0f
 #define MIN_SAMPLE_POINTS        2
 #define MAX_SAMPLE_POINTS        25
-#define SAMPLE_CELL_SIZE_M       1.0f    /* accuracy of 1 m^2 */
+#define SAMPLE_CELL_SIZE_M       1.0f    // accuracy of 1 m^2 
+#define WALK_MM_PER_CYCLE        (STEP_LENGTH_MM / GAIT_STANCE_PART)  
+#define ARRIVE_DISTANCE_M        0.10f   // this close to a point counts as "there"
+#define MIN_TURN_DEG             (0.6f * GAIT_TURN_DEG_PER_STEP)  // ignore smaller direction errors
+#define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
+#define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
 /* ---------- WiFi ---------- */
 #define WIFI_SSID                "casper-net"
