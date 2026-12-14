@@ -10,8 +10,8 @@
 /* Expander pin of each switch on the MCP23017 (0-7 = GPA0-7, 8-15 = GPB0-7).
    Wiring: switch between the expander pin and GND, internal pull-up, pressed = LOW. */
 static const int SWITCH_PINS[2][NUM_MOTORS] = {
-    {  0,  1, -1, -1, -1, -1, -1, -1 },   // SWITCH_FOLD:    motor m -> GPA m
-    {  8,  9, -1, -1, -1, -1, -1, -1 },   // SWITCH_STRETCH: motor m -> GPB m (pin 8 + m)
+    {  0,  1, 2, 3, 4, 5, 6, 7 },   // SWITCH_FOLD:    motor m -> GPA m
+    {  8,  9, 10, 11, 12, 13, 14, 15 },   // SWITCH_STRETCH: motor m -> GPB m (pin 8 + m)
 };
 
 static const uint32_t READ_PERIOD_US = 2000;   // read the expander every 2 ms (debounce needs 5 ms)

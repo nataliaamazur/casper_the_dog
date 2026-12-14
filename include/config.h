@@ -8,8 +8,8 @@
 #define PIN_IMU_SDA              8    // shared with I/O expander
 #define PIN_IMU_SCL              9    // shared with I/O expander
 #define SWITCH_EXPANDER_ADDR     0x20
-#define PIN_ULTRASONIC_TRIG      4   // HC-SR04 TRIG, direct to the ESP32
-#define PIN_ULTRASONIC_ECHO      5   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
+#define PIN_ULTRASONIC_TRIG      1   // HC-SR04 TRIG, direct to the ESP32
+#define PIN_ULTRASONIC_ECHO      2   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
 #define PIN_BATTERY_ADC          -1
 #define PIN_PROBE_SERVO          -1
@@ -76,7 +76,7 @@
 #define MIN_SAMPLE_POINTS        2
 #define MAX_SAMPLE_POINTS        25
 #define SAMPLE_CELL_SIZE_M       1.0f    // accuracy of 1 m^2 
-#define WALK_MM_PER_CYCLE        (STEP_LENGTH_MM / GAIT_STANCE_PART)  
+#define WALK_MM_PER_CYCLE        STEP_LENGTH_MM // can / GAIT_STANCE_PART)  
 #define ARRIVE_DISTANCE_M        0.10f   // this close to a point counts as "there"
 #define MIN_TURN_DEG             (0.6f * GAIT_TURN_DEG_PER_STEP)  // ignore smaller direction errors
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
