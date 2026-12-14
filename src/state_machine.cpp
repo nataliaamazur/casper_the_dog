@@ -70,6 +70,7 @@ void sm_init(void) {
     leg_init();
     obstacle_init();           // also starts the ultrasonic sensor
     console_init();
+    imu_init();
     state = STATE_INIT;
     error = ERR_NONE;
     home_requested = AUTO_HOME_ON_BOOT;

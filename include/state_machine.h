@@ -17,6 +17,8 @@ const char *sm_error_str(ErrorCode e);
 /* Requests (from the serial console now, from comms/mission later). */
 void       sm_request_home(void);                    /* INIT -> HOMING */
 void       sm_request_leg_test(int leg, int cycles); /* READY -> WALK, steps one leg in the air */
+void       sm_request_walk(int steps);              // READY -> WALK, all 4 legs
+void       sm_request_turn(float angle_deg);        // READY -> WALK, turn in place
 void       sm_clear_error(void);                     /* ERROR -> READY (or INIT if not homed) */
 
 #endif

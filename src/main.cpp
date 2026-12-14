@@ -1,37 +1,20 @@
 #include <Arduino.h>
 #include "state_machine.h"
-
-/* The old one-motor test and the kinematics test are in Git history (commit 1e116f1).
- * The kinematics check is still available from the serial console: "k <x> <y>". */
+#include "imu.h"
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
+
+    if (!imu_init()) {
+        Serial.println("IMU not found!");
+    }
+    imu_calibrate();      
+
     sm_init();
 }
 
 void loop() {
-    sm_update();     /* note: avoid the use of delay() anywhere below this: the steppers need constant run() calls */
+    imu_update();        
+    sm_update();
 }
-
-
-/*
-#include <Arduino.h>
-
-#include "soil_sensor.h"
-
-void setup() {
-    Serial.begin(115200);
-    delay(1000);
-
-    soil_sensor_init();
-    Serial.println("SEN0308 raw ADC test");
-}
-
-void loop() {
-    const int raw = soil_sensor_read_raw();
-    Serial.printf("raw ADC: %d\n", raw);
-    delay(1000);
-}
-
-*/

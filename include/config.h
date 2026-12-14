@@ -41,6 +41,7 @@
 #define HOMING_MAX_STEPS         4000     /* give up if the switch is not found within this travel */
 #define HOMING_BACKOFF_STEPS     10*MICROSTEPPING      /* move off the switch after it triggers */
 #define LIMIT_SWITCH_DEBOUNCE_MS 5
+#define MCP_SWITCH_ADDR   0x20    // A0, A1, A2 all to GND
 
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    /* standing foot position, leg frame (y points DOWN) */
