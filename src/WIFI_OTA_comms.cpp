@@ -1,5 +1,3 @@
-//eyo, first cpp for me :D
-
 #include <Arduino.h>
 
 #include "config.h"
