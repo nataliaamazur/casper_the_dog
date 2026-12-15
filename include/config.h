@@ -66,6 +66,9 @@
 #define OBSTACLE_BLOCKED_CM      15.0f   // closer than this: stop walking forward
 #define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
 #define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
+#define AVOID_PASS_STEPS         4       // cycles to walk sideways past the obstacle
+#define AVOID_SETTLE_MS          400     // wait after a move so the ultrasonic gets fresh readings
+#define AVOID_MAX_TURN_DEG       360.0f  // turned all the way round and still blocked -> ERROR
 #define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)
 
 /* ---------- Ultrasonic ---------- */

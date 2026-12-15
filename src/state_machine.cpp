@@ -33,6 +33,14 @@ static bool          mission_running   = false;
 static MissionAction action            = { ACTION_NONE, 0 };   // what the robot is doing right now
 static unsigned long probe_start_ms    = 0;
 
+// ---- obstacle avoidance ----
+static int           walk_start_cycles = 0;       // gait cycle counter when this move started
+static bool          obstacle_seen     = false;   // stop asked because of an obstacle
+static bool          avoiding          = false;   // busy going around an obstacle
+static bool          avoid_passing     = false;   // the path was clear, robot is walking past
+static float         avoid_turned_deg  = 0.0f;    // turned so far for this obstacle
+static unsigned long avoid_wait_ms     = 0;       // when the last avoid move ended
+
 /* ---- temporary one-leg test ---- */
 static int  test_leg = 0;
 static int  test_cycles = 0;
@@ -74,6 +82,7 @@ static void stand_all_legs(void) {
 // Starts the gait with all legs: a turn if turn_deg is not 0, otherwise walk_steps forward
 static void start_walk(void) {
     gait_init();              // reset the clock first
+    walk_start_cycles = gait_get_steps_completed();
 
     if (turn_deg != 0.0f) {
         gait_turn(turn_deg);
@@ -191,11 +200,16 @@ void sm_update(void) {
         // ---------- real walking: all 4 legs ----------
         if (walk_mode) {
 
-            // too close to something while walking forward: stop (until AVOID is merged)
-            if (turn_deg == 0.0f && obstacle_get_status() == OBSTACLE_BLOCKED) {
-                sm_raise_error(ERR_OBSTACLE_BLOCKED);
-                break;
-            }
+            // something ahead while walking forward
+            if (turn_deg == 0.0f && obstacle_get_status() != OBSTACLE_CLEAR && !obstacle_seen) {
+                if (!mission_running) {                    // plain 'w' walk: just stop
+                    sm_raise_error(ERR_OBSTACLE_BLOCKED);
+                    break;
+                }
+                obstacle_seen = true;
+                gait_stop();                               // finish this cycle, then stand
+                Serial.printf("[avoid] obstacle at %.0f cm, stopping\n", obstacle_get_distance_cm());
+            }            
 
             if (millis() - last_gait_ms >= 20) {   // new targets 50 times a second
                 last_gait_ms = millis();
@@ -234,8 +248,23 @@ void sm_update(void) {
                     walk_mode = false;
 
                     if (mission_running) {
+                        if (action.type == ACTION_WALK)                       // may have stopped early
+                            action.value = gait_get_steps_completed() - walk_start_cycles;
                         mission_action_done(action);   // update the position
-                        next_mission_action();
+
+                        if (obstacle_seen) {               // stopped by an obstacle
+                            if (!avoiding) avoid_turned_deg = 0.0f;   // a new obstacle
+                            avoiding      = true;
+                            obstacle_seen = false;
+                            avoid_passing = false;     // blocked again while passing: turn more
+                        }
+
+                        if (avoiding) {                    // decide the next avoid move
+                            avoid_wait_ms = millis();
+                            enter(STATE_AVOID);
+                        } else {
+                            next_mission_action();
+                        }
                     } else {
                         stand_all_legs();
                         enter(STATE_READY);
@@ -271,6 +300,31 @@ void sm_update(void) {
         }
         break;
 
+    case STATE_AVOID:
+        if (millis() - avoid_wait_ms < AVOID_SETTLE_MS) break;   // let the ultrasonic look again
+
+        if (avoid_passing) {                                      // walked past it: back to the mission
+            avoid_passing = false;
+            avoiding      = false;
+            Serial.println("[avoid] passed, back to the mission");
+            next_mission_action();                                // turns towards the point again
+        } else if (obstacle_get_status() == OBSTACLE_CLEAR) {     // free: walk past it
+            avoid_passing = true;
+            action     = { ACTION_WALK, (float)AVOID_PASS_STEPS };
+            turn_deg   = 0.0f;
+            walk_steps = AVOID_PASS_STEPS;
+            start_walk();
+        } else if (avoid_turned_deg >= AVOID_MAX_TURN_DEG) {      // all the way round, nowhere to go
+            sm_raise_error(ERR_OBSTACLE_BLOCKED);
+        } else {                                                  // still blocked: turn a bit more
+            float turn = roundf(OBSTACLE_AVOID_TURN_DEG / GAIT_TURN_DEG_PER_STEP) * GAIT_TURN_DEG_PER_STEP;
+            avoid_turned_deg += turn;
+            action   = { ACTION_TURN, turn };
+            turn_deg = turn;
+            start_walk();
+        }
+        break;
+
     case STATE_PROBE:
         // TODO: lower the probe, read the soil sensor, log it. For now the robot only stands still
         if (millis() - probe_start_ms >= PROBE_TIME_MS) {
@@ -300,6 +354,9 @@ void sm_raise_error(ErrorCode code) {
     walk_mode = false;         // stop walking
     mission_running   = false; // the mission must be started again from the corner
     mission_requested = false;
+    obstacle_seen     = false; // forget any avoidance
+    avoiding          = false;
+    avoid_passing     = false;
     gait_stand();              // reset the gait clock
     error = code;
     Serial.printf("[sm] ERROR: %s\n", sm_error_str(code));
@@ -357,6 +414,7 @@ const char *sm_state_str(RobotState s) {
     case STATE_HOMING: return "HOMING";
     case STATE_READY:  return "READY";
     case STATE_WALK:   return "WALK";
+    case STATE_AVOID:  return "AVOID";
     case STATE_PROBE:  return "PROBE";
     case STATE_FINISH: return "FINISH";
     case STATE_ERROR:  return "ERROR";
