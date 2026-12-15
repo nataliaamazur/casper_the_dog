@@ -33,13 +33,13 @@ static bool valid(int m, SwitchEnd e) {
 // Reads from the last expander reading. No expander = pressed (fail-safe: nothing moves into it).
 static bool read_raw(int m, SwitchEnd e) {
     if (!expander_ok) return true;
-    return ((bits >> SWITCH_PINS[e][m]) & 1) == 0;     // LOW = pressed
+    return ((bits >> SWITCH_PINS[e][m]) & 1) == 0;     //LOW = pressed
 }
 
 bool limit_switch_init(void) {
-    Wire.begin(PIN_IMU_SDA, PIN_IMU_SCL);              // shared with the IMU; a second begin() is harmless
-    Wire.setClock(400000);                             // 400 kHz: one read takes ~0.1 ms
-    expander_ok = mcp.begin_I2C(SWITCH_EXPANDER_ADDR, &Wire);
+    Wire1.begin(PIN_EXPANDER_SDA, PIN_EXPANDER_SCL);   //expander has its own bus
+    Wire1.setClock(400000);
+    expander_ok = mcp.begin_I2C(SWITCH_EXPANDER_ADDR, &Wire1);
     if (!expander_ok) Serial.println("[switches] MCP23017 not found - all switches count as PRESSED");
 
     for (int e = 0; e < 2; e++)
