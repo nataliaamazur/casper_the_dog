@@ -7,9 +7,9 @@
 #define PIN_MOTOR_ENABLE         -1   // A4988 EN pin (can be shared by all drivers) 
 #define PIN_IMU_SDA              13    
 #define PIN_IMU_SCL              14    
-#define PIN_EXPANDER_SDA        10
-#define PIN_EXPANDER_SCL        9
-#define SWITCH_EXPANDER_ADDR     0x27
+#define PIN_EXPANDER_SDA        9
+#define PIN_EXPANDER_SCL        10
+#define SWITCH_EXPANDER_ADDR     0x20
 #define PIN_ULTRASONIC_TRIG      1   // HC-SR04 TRIG, direct to the ESP32
 #define PIN_ULTRASONIC_ECHO      2   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
