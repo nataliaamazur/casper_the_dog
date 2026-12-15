@@ -1,0 +1,18 @@
+// Commands for the 3D simulation, one per line, top to bottom.
+// Lines starting with @ set up the simulated world. The robot never sees them:
+//   @obstacle x y radius   a cylinder, in metres (field frame, start corner = 0 0)
+//   @com x y               move the centre of mass, mm from the middle of the hips
+//   @slope x y             ground rises x degrees along the field's x, y degrees along y
+//   @turns ideal           turns are as big as the code assumes (default)
+//   @turns geometric       turns are as big as the foot movements give
+//   @log_ms 50             one CSV row every 50 ms
+// All other lines are typed into the robot's serial console, like on the real robot.
+// The simulation waits until the robot is idle before it sends the next line.
+
+// An obstacle between sample point 1 (0.5, 0.5) and point 2 (1.5, 0.5)
+@obstacle 1.0 0.5 0.10
+
+h               // home all motors
+m 2 1 2         // field 2 x 1 m, 2 sample points
+g               // start the mission
+p               // print the status at the end

@@ -17,6 +17,7 @@
 #include "limit_switch.h"
 #include "leg.h"
 #include "ultrasonic.h"
+#include "imu.h"
 
 SimSerial Serial;
 
@@ -51,10 +52,12 @@ static bool ok(int m) { return m >= 0 && m < NUM_MOTORS && mot[m].present; }
 static long true_steps(int m) { return lround(mot[m].pos); }
 static long counter(int m)    { return true_steps(m) + mot[m].offset; }
 
-void sim_init(void) {
+void sim_init(void) { sim_init_motors(SIM_FIRST_MOTOR, SIM_LAST_MOTOR); }
+
+void sim_init_motors(int first, int last) {
     for (int m = 0; m < NUM_MOTORS; m++) {
         SimMotor &s = mot[m];
-        s.present = (m >= SIM_FIRST_MOTOR && m <= SIM_LAST_MOTOR);
+        s.present = (m >= first && m <= last);
         /* true position: a bit away from the switch, counter starts at 0 (unknown) */
         s.pos    = leg_motor_home_steps(m) - leg_motor_homing_dir(m) * SIM_START_OFFSET_STEPS;
         s.offset = -lround(s.pos);
@@ -120,10 +123,51 @@ bool limit_switch_is_pressed(int m, SwitchEnd e) {
 }
 const char *limit_switch_end_str(SwitchEnd e) { return e == SWITCH_FOLD ? "fold" : "stretch"; }
 
-// ---- ultrasonic.h: no sensor in the simulation, so it never sees an obstacle ----
+// ---- ultrasonic.h: fake sensor, fed by the 3D simulation ----
+// Works like ultrasonic.cpp: each reading goes into a median filter of the last 5,
+// and "no echo" (-1) counts as very far away.
+static const int US_MEDIAN_N = 5;
+static bool          us_on = false;
+static float         us_hist[US_MEDIAN_N] = { -1, -1, -1, -1, -1 };
+static int           us_pos   = 0;
+static float         us_raw   = -1.0f;
+static float         us_filt  = -1.0f;
+static unsigned long us_count = 0;
+
+void sim_enable_ultrasonic(bool on) { us_on = on; }
+
+void sim_ultrasonic_reading(float cm) {
+    us_raw = cm;
+    us_hist[us_pos] = cm;
+    us_pos = (us_pos + 1) % US_MEDIAN_N;
+
+    float v[US_MEDIAN_N];                                       // sorted copy, -1 -> very far
+    for (int i = 0; i < US_MEDIAN_N; i++) v[i] = us_hist[i] < 0 ? 1e9f : us_hist[i];
+    for (int i = 1; i < US_MEDIAN_N; i++)
+        for (int j = i; j > 0 && v[j - 1] > v[j]; j--) { float t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; }
+    float m = v[US_MEDIAN_N / 2];
+    us_filt = m > 400.0f ? -1.0f : m;
+    us_count++;
+}
+
 void  ultrasonic_init(void) {}
-void  ultrasonic_update(void) {}
-bool  ultrasonic_is_present(void) { return false; }
-float ultrasonic_get_distance_cm(void) { return -1.0f; }
-float ultrasonic_get_raw_cm(void) { return -1.0f; }
-unsigned long ultrasonic_get_count(void) { return 0; }
+void  ultrasonic_update(void) {}                                // readings come from sim_ultrasonic_reading()
+bool  ultrasonic_is_present(void) { return us_on; }
+float ultrasonic_get_distance_cm(void) { return us_filt; }
+float ultrasonic_get_raw_cm(void) { return us_raw; }
+unsigned long ultrasonic_get_count(void) { return us_count; }
+
+// ---- imu.h: fake IMU, the 3D simulation sets the values with sim_set_imu() ----
+// The one-leg simulation never calls it, so there the robot always looks level.
+static float imu_roll = 0, imu_pitch = 0, imu_heading = 0, imu_heading_zero = 0;
+
+void sim_set_imu(float roll_deg, float pitch_deg, float heading_deg) {
+    imu_roll = roll_deg;  imu_pitch = pitch_deg;  imu_heading = heading_deg;
+}
+
+bool  imu_init(void)      { return true; }
+void  imu_calibrate(void) {}
+void  imu_update(void)    {}
+Tilt  imu_get_tilt(void)  { Tilt t; t.roll_deg = imu_roll; t.pitch_deg = imu_pitch; return t; }
+float imu_get_heading_deg(void) { return imu_heading - imu_heading_zero; }
+void  imu_reset_heading(void)   { imu_heading_zero = imu_heading; }
