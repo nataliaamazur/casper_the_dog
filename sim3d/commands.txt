@@ -9,10 +9,12 @@
 // All other lines are typed into the robot's serial console, like on the real robot.
 // The simulation waits until the robot is idle before it sends the next line.
 
-// An obstacle between sample point 1 (0.5, 0.5) and point 2 (1.5, 0.5)
-@obstacle 1.0 0.5 0.10
+// An obstacle between sample point 1 (1.5, 0.5) and point 2 (3.5, 0.5).
+// The robot is 1 m long, so standing on point 1 its front is at x = 2.0 m,
+// 40 cm before the obstacle (2.4 m to 2.6 m).
+@obstacle 2.5 0.5 0.10
 
 h               // home all motors
-m 2 1 2         // field 2 x 1 m, 2 sample points
+m 4 1 2         // field 4 x 1 m, 2 sample points
 g               // start the mission
 p               // print the status at the end

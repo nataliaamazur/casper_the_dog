@@ -16,9 +16,12 @@
 #include "config.h"
 
 // ---------- Robot dimensions: MEASURE THESE ON THE ROBOT ----------
-// Placeholders until someone measures them. The balance result depends a lot on them.
-#define BODY_HIP_LENGTH_MM   350.0f   // front hips to back hips (middle of the motor pairs)
-#define BODY_HIP_WIDTH_MM    250.0f   // left legs to right legs
+// The balance result depends a lot on them.
+#define BODY_LENGTH_MM       ROBOT_LENGTH_MM   // measured: 1 m, front to back (set in config.h)
+// Hips = middle of each motor pair. The outer motors sit at the ends of the body,
+// so the hips are half a motor spacing in from each end.
+#define BODY_HIP_LENGTH_MM   (BODY_LENGTH_MM - LEG_MOTOR_SPACING)   // front hips to back hips
+#define BODY_HIP_WIDTH_MM    250.0f   // left legs to right legs (still a guess, measure it)
 #define BODY_THICKNESS_MM     60.0f   // only for the drawing
 
 // Centre of mass, in the body frame. (0, 0) = exactly in the middle of the 4 hips.
@@ -28,7 +31,7 @@
 #define COM_Z_MM              20.0f   // height above the hips
 
 // Ultrasonic sensor: on the front of the body, looking straight ahead.
-#define US_MOUNT_X_MM        (BODY_HIP_LENGTH_MM / 2.0f + 60.0f)   // how far in front of the body centre
+#define US_MOUNT_X_MM        (BODY_LENGTH_MM / 2.0f)   // on the front face of the body
 #define US_CONE_HALF_DEG      15.0f   // HC-SR04 sees about +-15 deg
 #define US_MAX_RANGE_CM      400.0f
 

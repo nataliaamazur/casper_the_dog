@@ -53,7 +53,7 @@
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
 #define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
-#define STEP_TIME_MS        600                  // time ONE leg spends in the air
+#define STEP_TIME_MS        1200                 // time ONE leg spends in the air (600 was too fast for the motors)
 #define GAIT_CYCLE_MS       (4 * STEP_TIME_MS)   // the 4 legs lift one after another
 #define GAIT_STANCE_PART    0.75f                // always 3 feet down
 #define BALANCE_GAIN        0.5f     // mm of correction per degree, per second (start small) 
@@ -66,7 +66,12 @@
 #define OBSTACLE_BLOCKED_CM      15.0f   // closer than this: stop walking forward
 #define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
 #define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
-#define AVOID_PASS_STEPS         4       // cycles to walk sideways past the obstacle
+// Going around an obstacle: turn away until clear, walk out sideways, turn back to the
+// old heading, walk past it, and only then let the mission turn towards the point.
+// The robot only turns when the obstacle is far enough from the 1 m body.
+#define ROBOT_LENGTH_MM          1000.0f // whole body, front to back
+#define AVOID_SIDE_MM            500.0f  // how far to move sideways, away from the line to the obstacle
+#define AVOID_PASS_MM            (ROBOT_LENGTH_MM + 500.0f)   // walk this far past it, so the back end is clear too
 #define AVOID_SETTLE_MS          400     // wait after a move so the ultrasonic gets fresh readings
 #define AVOID_MAX_TURN_DEG       360.0f  // turned all the way round and still blocked -> ERROR
 #define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)

@@ -22,7 +22,7 @@ Lines starting with `@` set up the world instead:
 
 | Line | What it does |
 |---|---|
-| `@obstacle 1.0 0.5 0.10` | cylinder at x = 1.0 m, y = 0.5 m, radius 0.10 m (field frame, start corner = 0 0) |
+| `@obstacle 2.5 0.5 0.10` | cylinder at x = 2.5 m, y = 0.5 m, radius 0.10 m (field frame, start corner = 0 0) |
 | `@com 20 0` | move the centre of mass 20 mm forward (mm from the middle of the 4 hips) |
 | `@slope 5 0` | ground rises 5 deg along the field's x |
 | `@turns ideal` | turns are exactly as big as the code assumes (default) |
@@ -30,9 +30,9 @@ Lines starting with `@` set up the world instead:
 | `@log_ms 50` | one CSV row every 50 ms |
 
 The robot's settings come from `include/config.h`, so the simulation always tests
-the same values as the robot. The body size, the centre of mass height and the
-sensor position are at the top of `sim3d/robot_model.h`. **They are guesses until
-someone measures the robot.**
+the same values as the robot. The body length (1 m, `ROBOT_LENGTH_MM` in `config.h`)
+is measured. The body width, the centre of mass and the sensor position are at the
+top of `sim3d/robot_model.h`. **The width and centre of mass are still guesses.**
 
 ## What the model does
 
