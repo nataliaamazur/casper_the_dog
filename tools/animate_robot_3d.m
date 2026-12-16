@@ -106,8 +106,15 @@ frames = frames(1:min(end, max_frames));
 for i = frames
     if ~isvalid(fig), return; end
 
-    % body: the 4 outer motor shafts, at hip height
-    c = [squeeze(P.mb(i, 1, :))'; squeeze(P.ma(i, 3, :))'; squeeze(P.ma(i, 4, :))'; squeeze(P.mb(i, 2, :))'];
+    % body: the 1 m frame, at hip height, built from the 4 hips (middle of each motor pair)
+    H  = squeeze((P.ma(i, :, :) + P.mb(i, :, :)) / 2);            % 4 x 3, legs FL FR BL BR
+    hf = (H(1, :) + H(2, :)) / 2;  hb = (H(3, :) + H(4, :)) / 2;  % middle front / back hips
+    u  = (hf - hb) / norm(hf - hb);                               % unit vector, backwards -> forwards
+    v  = (H(1, :) - H(2, :)) / norm(H(1, :) - H(2, :));           % unit vector, right -> left
+    m  = (hf + hb) / 2;                                           % middle of the hips
+    w  = G.body_width / 2;
+    c  = [m + G.body_front * u + w * v;  m - G.body_back * u + w * v; ...
+          m - G.body_back  * u - w * v;  m + G.body_front * u - w * v];
     set(body, 'XData', c(:, 1), 'YData', c(:, 2), 'ZData', c(:, 3));
 
     % legs: motor A -> knee A -> foot <- knee B <- motor B

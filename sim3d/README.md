@@ -30,9 +30,10 @@ Lines starting with `@` set up the world instead:
 | `@log_ms 50` | one CSV row every 50 ms |
 
 The robot's settings come from `include/config.h`, so the simulation always tests
-the same values as the robot. The body length (1 m, `ROBOT_LENGTH_MM` in `config.h`)
-is measured. The body width, the centre of mass and the sensor position are at the
-top of `sim3d/robot_model.h`. **The width and centre of mass are still guesses.**
+the same values as the robot. The body sizes (hip spacing, leg width, 1 m frame, sensor
+position) come from the CAD assembly and are at the top of `sim3d/robot_model.h`.
+The legs are drawn with the knees OUT, like the CAD and the real robot.
+**The centre of mass is still a guess** (the CAD has no masses).
 
 ## What the model does
 

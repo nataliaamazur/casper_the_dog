@@ -63,6 +63,23 @@ static Vec3 leg_to_body(int leg, float x, float y) {
     return { hip.x + x, hip.y, hip.z - y };
 }
 
+// Knee of one side of the leg, with the knee bent OUTWARDS.
+// motor_x: where the motor is (leg frame), side: -1 = knee goes to -x, +1 = to +x.
+// The knee is LEG_UPPER from the motor and LEG_LOWER from the foot: two circles,
+// and of their two crossing points we take the one further out.
+static Point2D knee_out(float motor_x, Point2D foot, float side) {
+    float dx = foot.x - motor_x, dy = foot.y;
+    float d  = sqrtf(dx * dx + dy * dy);                         // motor to foot
+    float c  = (LEG_UPPER * LEG_UPPER + d * d - LEG_LOWER * LEG_LOWER) / (2.0f * LEG_UPPER * d);
+    if (c >  1.0f) c =  1.0f;                                    // foot out of reach: keep the
+    if (c < -1.0f) c = -1.0f;                                    // drawing going instead of NaN
+    float to_foot = atan2f(dy, dx);                              // direction motor -> foot
+    float bend    = acosf(c);                                    // angle between that and the upper link
+    // turning towards +x (smaller angle) or -x (bigger angle), whichever is the outer side
+    float ang = (side < 0) ? to_foot + bend : to_foot - bend;
+    return { motor_x + LEG_UPPER * cosf(ang), LEG_UPPER * sinf(ang) };
+}
+
 void model_leg_points(LegPoints out[NUM_LEGS]) {
     const float half = LEG_MOTOR_SPACING / 2.0f;
     for (int l = 0; l < NUM_LEGS; l++) {
@@ -72,14 +89,21 @@ void model_leg_points(LegPoints out[NUM_LEGS]) {
         float a = sim_true_steps(ma) * deg_per_step[ma] * D2R;
         float b = sim_true_steps(mb) * deg_per_step[mb] * D2R;
 
-        // same maths as kinematics.cpp: knees at the end of the upper links, foot from FK
+        // Foot from the motor angles, same maths as kinematics.cpp
         Point2D foot = SOLVE_FK(GEOM, { a, b, true });
+
+        // Knees: a 5-bar leg can reach the same foot with the knees bent IN or OUT.
+        // The code's angles describe the knees-in way, but the real leg (and the CAD)
+        // has the knees OUT. The foot is the same either way, so only the drawing changes:
+        // put each knee where the upper link meets the lower link, on the outer side.
+        Point2D knee_a = knee_out(-half, foot, -1.0f);
+        Point2D knee_b = knee_out( half, foot, +1.0f);
 
         // This assumes LEG_X_SIGN = +1 for every leg (the value in leg.cpp right now)
         out[l].motor_a = leg_to_body(l, -half, 0);
         out[l].motor_b = leg_to_body(l,  half, 0);
-        out[l].knee_a  = leg_to_body(l, -half + LEG_UPPER * cosf(a), LEG_UPPER * sinf(a));
-        out[l].knee_b  = leg_to_body(l,  half + LEG_UPPER * cosf(b), LEG_UPPER * sinf(b));
+        out[l].knee_a  = leg_to_body(l, knee_a.x, knee_a.y);
+        out[l].knee_b  = leg_to_body(l, knee_b.x, knee_b.y);
         out[l].foot    = leg_to_body(l, foot.x, foot.y);
     }
 }

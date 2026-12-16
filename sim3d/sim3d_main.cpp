@@ -117,15 +117,22 @@ static float ultrasonic_distance_cm(void) {
 // Checks if the robot touches an obstacle. Uses the body outline, the feet and the sensor.
 static void check_collision(const LegPoints legs[NUM_LEGS], const BodyRest &rest) {
     std::vector<Vec3> pts;
-    float hx = BODY_HIP_LENGTH_MM / 2.0f + LEG_MOTOR_SPACING / 2.0f;   // body reaches past the hips
+    // Body: a box from BODY_BACK_MM behind the hips to BODY_FRONT_MM in front of them.
+    // As wide as the legs (not only the pipes), because the legs stick out at the sides.
     float hy = BODY_HIP_WIDTH_MM / 2.0f;
-    for (float fx = -1; fx <= 1; fx += 0.25f) {                        // points along the outline
-        pts.push_back(to_world({ fx * hx,  hy, 0 }, rest));
-        pts.push_back(to_world({ fx * hx, -hy, 0 }, rest));
-        pts.push_back(to_world({  hx, fx * hy, 0 }, rest));
-        pts.push_back(to_world({ -hx, fx * hy, 0 }, rest));
+    for (float f = 0; f <= 1.001f; f += 0.0625f) {                     // points along the outline
+        float x = -BODY_BACK_MM + f * BODY_LENGTH_MM;                  // back -> front
+        float y = -hy + f * 2.0f * hy;                                 // right -> left
+        pts.push_back(to_world({ x,  hy, 0 }, rest));
+        pts.push_back(to_world({ x, -hy, 0 }, rest));
+        pts.push_back(to_world({  BODY_FRONT_MM, y, 0 }, rest));
+        pts.push_back(to_world({ -BODY_BACK_MM,  y, 0 }, rest));
     }
-    for (int l = 0; l < NUM_LEGS; l++) pts.push_back(to_world(legs[l].foot, rest));
+    for (int l = 0; l < NUM_LEGS; l++) {                               // all leg joints
+        pts.push_back(to_world(legs[l].foot,   rest));
+        pts.push_back(to_world(legs[l].knee_a, rest));
+        pts.push_back(to_world(legs[l].knee_b, rest));
+    }
     pts.push_back(to_world({ US_MOUNT_X_MM, 0, 0 }, rest));
 
     bool now = false;
@@ -310,10 +317,10 @@ int main(int argc, char **argv) {
 
     FILE *g = fopen("sim3d/output/geometry.csv", "w");
     fprintf(g, "motor_spacing,upper,lower,hip_length,hip_width,body_thickness,us_mount_x,us_cone_half_deg,"
-               "obstacle_near_cm,obstacle_blocked_cm\n");
-    fprintf(g, "%g,%g,%g,%g,%g,%g,%g,%g,%g,%g\n", LEG_MOTOR_SPACING, LEG_UPPER, LEG_LOWER,
+               "obstacle_near_cm,obstacle_blocked_cm,body_front,body_back,body_width\n");
+    fprintf(g, "%g,%g,%g,%g,%g,%g,%g,%g,%g,%g,%g,%g,%g\n", LEG_MOTOR_SPACING, LEG_UPPER, LEG_LOWER,
             BODY_HIP_LENGTH_MM, BODY_HIP_WIDTH_MM, BODY_THICKNESS_MM, US_MOUNT_X_MM, US_CONE_HALF_DEG,
-            OBSTACLE_NEAR_CM, OBSTACLE_BLOCKED_CM);
+            OBSTACLE_NEAR_CM, OBSTACLE_BLOCKED_CM, BODY_FRONT_MM, BODY_BACK_MM, BODY_WIDTH_MM);
     fclose(g);
 
     FILE *ob = fopen("sim3d/output/obstacles.csv", "w");

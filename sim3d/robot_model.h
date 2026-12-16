@@ -11,27 +11,34 @@
 //
 // Body frame: x = forward, y = left, z = up, origin in the middle between the 4 hips.
 // Leg frame (robot code): x = forward, y = DOWN, origin halfway between the 2 motors.
+//
+// The legs are drawn with the knees OUT, like the CAD and the real robot: each upper
+// link hangs down on its own side, and the lower links make a V down to the foot.
 
 #include "types.h"
 #include "config.h"
 
-// ---------- Robot dimensions: MEASURE THESE ON THE ROBOT ----------
+// ---------- Robot dimensions, from the CAD assembly (group_4D.stp) ----------
 // The balance result depends a lot on them.
-#define BODY_LENGTH_MM       ROBOT_LENGTH_MM   // measured: 1 m, front to back (set in config.h)
-// Hips = middle of each motor pair. The outer motors sit at the ends of the body,
-// so the hips are half a motor spacing in from each end.
-#define BODY_HIP_LENGTH_MM   (BODY_LENGTH_MM - LEG_MOTOR_SPACING)   // front hips to back hips
-#define BODY_HIP_WIDTH_MM    250.0f   // left legs to right legs (still a guess, measure it)
+// Hip = the middle between the two motor shafts of a leg.
+#define BODY_HIP_LENGTH_MM   545.0f   // front hips to back hips (CAD: 545.3)
+#define BODY_HIP_WIDTH_MM    369.0f   // left legs to right legs, measured at the feet (CAD: 369)
+#define BODY_LENGTH_MM       ROBOT_LENGTH_MM   // 1 m, the frame pipes (set in config.h)
+#define BODY_FRONT_MM        516.0f   // front end of the body, ahead of the middle of the hips
+#define BODY_BACK_MM         (BODY_LENGTH_MM - BODY_FRONT_MM)   // back end, behind the middle of the hips
+#define BODY_WIDTH_MM        235.0f   // frame pipes, outside to outside (the legs stick out further)
 #define BODY_THICKNESS_MM     60.0f   // only for the drawing
 
 // Centre of mass, in the body frame. (0, 0) = exactly in the middle of the 4 hips.
+// Still a guess: the CAD has no masses. The battery is about 2 cm behind the middle,
+// the electronics box about 4 cm in front of it, the probe at the back.
 // Move it with "@com x y" in the commands file to see how sensitive the balance is.
 #define COM_DEFAULT_X_MM       0.0f
 #define COM_DEFAULT_Y_MM       0.0f
 #define COM_Z_MM              20.0f   // height above the hips
 
 // Ultrasonic sensor: on the front of the body, looking straight ahead.
-#define US_MOUNT_X_MM        (BODY_LENGTH_MM / 2.0f)   // on the front face of the body
+#define US_MOUNT_X_MM        BODY_FRONT_MM   // on the front end of the body (CAD: 517 mm)
 #define US_CONE_HALF_DEG      15.0f   // HC-SR04 sees about +-15 deg
 #define US_MAX_RANGE_CM      400.0f
 
