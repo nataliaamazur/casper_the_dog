@@ -6,8 +6,8 @@
 /* Pins per motor. -1 = not connected yet.
  * TODO: fill in as the wiring is finalised. Avoid GPIO 0, 3, 45, 46 (boot pins),
  * 19/20 (USB) and 35-37 (PSRAM on the N16R8). GPIO 4 and 5 are safe choices. */
-static const int STEP_PINS[NUM_MOTORS] = {  4, 6, 15, 17, 42, 40, 38, 21 };
-static const int DIR_PINS[NUM_MOTORS]  = {  5, 7, 16, 18, 41, 39, 11, 47 };
+static const int STEP_PINS[NUM_MOTORS] = {  4, 6, 15, 17, -1, -1, -1, -1 }; 
+static const int DIR_PINS[NUM_MOTORS]  = {  5, 7, 16, 18, -1, -1, -1, -1 };
 
 static AccelStepper *motors[NUM_MOTORS];
 

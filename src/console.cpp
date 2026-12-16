@@ -12,6 +12,8 @@
 #include "obstacle.h"
 #include "mission.h"
 #include "path_planner.h"
+#include "demo.h"
+#include "imu.h"
 
 static char   line[64];
 static size_t len = 0;
@@ -175,6 +177,21 @@ static void execute(char *cmd) {
     case 'q':
         if (sscanf(cmd + 1, "%f", &f1) == 1) sm_request_turn(f1);
         break;
+    case 'd':
+{
+    int legs[2];
+    int n = sscanf(cmd + 1, "%d %d", &legs[0], &legs[1]);   // how many legs were typed
+    if (n <= 0) { legs[0] = 3; n = 1; }                       // "d" alone = leg 3
+    demo_start(legs, n, 0);                                   // 0 = MISSION_STEPS
+    break;
+    } 
+    case 'x':
+        demo_stop();
+        break;
+    case 'i':
+        {Tilt t = imu_get_tilt();
+        Serial.printf("  roll=%.1f pitch=%.1f\n", t.roll_deg, t.pitch_deg);
+        break;}
     case 'k':
         if (sscanf(cmd + 1, "%f %f", &f1, &f2) == 2) kin_check(f1, f2);
         break;

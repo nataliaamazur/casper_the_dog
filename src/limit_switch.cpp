@@ -10,8 +10,8 @@
 /* Expander pin of each switch on the MCP23017 (0-7 = GPA0-7, 8-15 = GPB0-7).
    Wiring: switch between the expander pin and GND, internal pull-up, pressed = LOW. */
 static const int SWITCH_PINS[2][NUM_MOTORS] = {
-    {  0,  1, 2, 3, 4, 5, 6, 7 },   // SWITCH_FOLD:    motor m -> GPA m
-    {  8,  9, 10, 11, 12, 13, 14, 15 },   // SWITCH_STRETCH: motor m -> GPB m (pin 8 + m)
+    {  9,  42, 3, 11, -1, -1, -1, -1 },   // SWITCH_FOLD:    motor m -> GPA m      42
+    {  10, 40, 38, 12, -1, -1, -1, -1 },   // SWITCH_STRETCH: motor m -> GPB m (pin 8 + m)   40
 };
 
 static const uint32_t READ_PERIOD_US = 2000;   // read the expander every 2 ms (debounce needs 5 ms)
@@ -32,21 +32,14 @@ static bool valid(int m, SwitchEnd e) {
 
 // Reads from the last expander reading. No expander = pressed (fail-safe: nothing moves into it).
 static bool read_raw(int m, SwitchEnd e) {
-    if (!expander_ok) return true;
-    return ((bits >> SWITCH_PINS[e][m]) & 1) == 0;     //LOW = pressed
+    return digitalRead(SWITCH_PINS[e][m]) == LOW;      // LOW = pressed
 }
 
 bool limit_switch_init(void) {
-    Wire1.begin(PIN_EXPANDER_SDA, PIN_EXPANDER_SCL);   //expander has its own bus
-    Wire1.setClock(400000);
-    expander_ok = mcp.begin_I2C(SWITCH_EXPANDER_ADDR, &Wire1);
-    if (!expander_ok) Serial.println("[switches] MCP23017 not found - all switches count as PRESSED");
 
     for (int e = 0; e < 2; e++)
         for (int m = 0; m < NUM_MOTORS; m++)
-            if (expander_ok && valid(m, (SwitchEnd)e)) mcp.pinMode(SWITCH_PINS[e][m], INPUT_PULLUP);
-
-    if (expander_ok) bits = mcp.readGPIOAB();
+            if (valid(m, (SwitchEnd)e)) pinMode(SWITCH_PINS[e][m], INPUT_PULLUP);
 
     for (int e = 0; e < 2; e++) {
         for (int m = 0; m < NUM_MOTORS; m++) {
@@ -56,15 +49,12 @@ bool limit_switch_init(void) {
             t_change[e][m] = millis();
         }
     }
-    return expander_ok;
+    return true;
 }
 
 // A new state only counts once it has held for LIMIT_SWITCH_DEBOUNCE_MS (contacts bounce).
 void limit_switch_update(void) {
-    if (expander_ok && micros() - last_read_us >= READ_PERIOD_US) {
-        last_read_us = micros();
-        bits = mcp.readGPIOAB();                       // all 16 switches in one I2C read
-    }
+  
 
     uint32_t now = millis();
     for (int e = 0; e < 2; e++) {

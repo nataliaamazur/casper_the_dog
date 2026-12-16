@@ -11,6 +11,8 @@
 #include "mission.h"
 #include "imu.h"
 #include "balance.h"
+#include "demo.h"
+#include "imu.h"
 
 /* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
  *
@@ -125,9 +127,10 @@ void sm_init(void) {
     obstacle_init();           // also starts the ultrasonic sensor
     mission_init();
     console_init();
-    imu_init();
     state = STATE_INIT;
     error = ERR_NONE;
+    if (!imu_init()) Serial.println("No IMU");
+    imu_calibrate();   
     if (!switches_ok) sm_raise_error(ERR_SWITCH_EXPANDER);
     home_requested = AUTO_HOME_ON_BOOT;
     Serial.println("[sm] INIT. Type 'help' in the serial monitor.");
@@ -160,6 +163,7 @@ void sm_update(void) {
         break;
 
     case STATE_READY:
+    demo_update();
         if (mission_requested) {
             mission_requested = false;
             mission_running   = true;
@@ -304,6 +308,8 @@ void sm_raise_error(ErrorCode code) {
     error = code;
     Serial.printf("[sm] ERROR: %s\n", sm_error_str(code));
     if (state != STATE_ERROR) enter(STATE_ERROR);
+
+    demo_stop();
 }
 
 void sm_clear_error(void) {

@@ -13,6 +13,8 @@ static float roll  = 0.0f;             //degrees
 static float pitch = 0.0f;
 static float yaw   = 0.0f;
 
+static bool imu_ok = false;
+
 static float gx_off = 0.0f, gy_off = 0.0f, gz_off = 0.0f;   //gyro offsets (rad/s)
 
 static unsigned long last_us = 0;
@@ -29,7 +31,8 @@ bool imu_init(void)
 
     if (!mpu.begin())
     {
-        return false;                  //sensor not found
+        imu_ok = false;
+        return false;          // stop here, don't call mpu.set... below
     } 
 
     mpu.setAccelerometerRange(MPU6050_RANGE_4_G);
@@ -37,6 +40,7 @@ bool imu_init(void)
     mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
 
     last_us = micros();
+    imu_ok = true;
     return true;
 
 } 
@@ -44,6 +48,8 @@ bool imu_init(void)
 
 void imu_calibrate(void)               //robot must stand still
 {
+
+      if (!imu_ok) return;
     const int N = 500;
     float sx = 0, sy = 0, sz = 0;
 
@@ -76,6 +82,9 @@ void imu_calibrate(void)               //robot must stand still
 
 void imu_update(void)                  //call every loop, no delay
 {
+
+      if (!imu_ok) return;
+
     sensors_event_t a, g, t;
     mpu.getEvent(&a, &g, &t);
 
@@ -96,11 +105,13 @@ void imu_update(void)                  //call every loop, no delay
 
 
 
-    //complementary filter - use gyro for fast moves, accel to stop drift
+    //complementary filter - gyro for fast moves, accel to stop drift
     roll  = ALPHA * (roll  + rate_x * dt) + (1.0f - ALPHA) * acc_roll;
     pitch = ALPHA * (pitch + rate_y * dt) + (1.0f - ALPHA) * acc_pitch;
 
     yaw += rate_z * dt;                //gyro only, drifts over time
+
+  
 
 }
 
@@ -118,3 +129,8 @@ Tilt imu_get_tilt(void)
 float imu_get_heading_deg(void) { return yaw; }
 
 void  imu_reset_heading(void)   { yaw = 0.0f; }
+
+bool imu_is_ok(void)
+{
+    return imu_ok;
+}  

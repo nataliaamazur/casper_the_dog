@@ -7,11 +7,11 @@
 #define PIN_MOTOR_ENABLE         -1   // A4988 EN pin (can be shared by all drivers) 
 #define PIN_IMU_SDA              13    
 #define PIN_IMU_SCL              14    
-#define PIN_EXPANDER_SDA        10
-#define PIN_EXPANDER_SCL        9
+#define PIN_EXPANDER_SDA        9
+#define PIN_EXPANDER_SCL        10
 #define SWITCH_EXPANDER_ADDR     0x27
 #define PIN_ULTRASONIC_TRIG      1   // HC-SR04 TRIG, direct to the ESP32
-#define PIN_ULTRASONIC_ECHO      2   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
+#define PIN_ULTRASONIC_ECHO      2  // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
 #define PIN_SOIL_ADC             -1
 #define PIN_BATTERY_ADC          -1
 #define PIN_PROBE_SERVO          -1
@@ -32,30 +32,33 @@
 /* ---------- Leg geometry (mm) ---------- */
 #define LEG_UPPER        101.98f
 #define LEG_LOWER        200.0f
-#define LEG_MOTOR_SPACING     169.37f
+#define LEG_MOTOR_SPACING     0.00f
 
 /* ---------- Homing ---------- */
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
 #define HOMING_SPEED             (50.0f*MICROSTEPPING)  /* steps/s, slow so the switch is not hit hard */
 #define HOMING_ACCEL             (600.0f*MICROSTEPPING)  /* steps/s^2 */
-#define HOMING_MAX_STEPS         4000     /* give hup if the switch is not found within this travel */
+#define HOMING_MAX_STEPS         5000     /* give hup if the switch is not found within this travel */
 #define HOMING_BACKOFF_STEPS     (10*MICROSTEPPING)      /* move off the switch after it triggers */
 #define LIMIT_SWITCH_DEBOUNCE_MS 5
 
 
 /* ---------- Leg motion ---------- */
 #define LEG_STAND_X_MM           0.0f    // standing foot position, leg frame (y points DOWN) 
-#define LEG_STAND_Y_MM           280.0f  
+//#define LEG_STAND_Y_MM           240.0f  
 #define LEG_MOVE_SPEED           (300.0f*MICROSTEPPING)  // steps/s of the motor that has furthest to go 
-#define LEG_MOVE_ACCEL           (1000.0f*MICROSTEPPING) // steps/s^2, same motor 
+#define LEG_MOVE_ACCEL           (150.0f*MICROSTEPPING) // steps/s^2, same motor 
 
 /* ---------- Gait ---------- */
-#define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
-#define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
+/*#define STEP_LENGTH_MM           200.0f   //how far one step moves the body 
+#define STEP_HEIGHT_MM           10.0f   //how high a foot lifts */
 #define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
-#define STEP_TIME_MS        600                  // time ONE leg spends in the air
+#define LEG_STAND_Y_MM   240.0f
+#define STEP_LENGTH_MM   60.0f
+#define STEP_HEIGHT_MM   40.0f
+#define STEP_TIME_MS       1200 //600                  // time ONE leg spends in the air
 #define GAIT_CYCLE_MS       (4 * STEP_TIME_MS)   // the 4 legs lift one after another
-#define GAIT_STANCE_PART    0.75f                // always 3 feet down
+#define GAIT_STANCE_PART    0.50f                // always 3 feet down
 #define BALANCE_GAIN        0.5f     // mm of correction per degree, per second (start small) 
 #define BALANCE_MAX_MM      5.0f    // biggest height change per leg
 #define BALANCE_DEADBAND    1.0f     // ignore tilt smaller than this (degrees)
@@ -83,6 +86,13 @@
 #define MIN_TURN_DEG             (0.6f * GAIT_TURN_DEG_PER_STEP)  // ignore smaller direction errors
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 #define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
+
+#define MISSION_STEPS            5 //for the demo
+
+// ----- Probe
+#define PROBE_UP_DEG             0
+#define PROBE_DOWN_DEG           90
+#define PROBE_TRAVEL_MS          1000
 
 /* ---------- WiFi ---------- */
 #define WIFI_SSID                "casper-net"

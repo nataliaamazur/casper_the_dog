@@ -45,9 +45,9 @@ if (!solve_arm(leg.upper_leg,leg.lower_leg,foot.x+half,foot.y,gammaL,alphaL)){
     return out;
 }
 
-out.theta_1 = gammaL-alphaL;
+out.theta_1 = gammaL+alphaL;
 
-out.theta_2 = gammaR+alphaR;
+out.theta_2 = gammaR-alphaR;
 
 out.reachable = true;
 

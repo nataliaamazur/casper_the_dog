@@ -4,18 +4,18 @@
 #include <math.h> 
 #include <Arduino.h>
 
-static float global_t = 0.0f;            // where we are in the cycle, 0.0 to 1.0
-static unsigned long last_time = 0;      // millis() at the last update
+static float global_t = 0.0f;            //where we are in the cycle, 0.0 to 1.0
+static unsigned long last_time = 0;      //millis() at the last update
 
-static int steps_target = 0;             // cycles this command should do
-static int steps_done   = 0;             // cycles finished in this command
-static int steps_total  = 0;             // all cycles ever (for localization)
+static int steps_target = 0;             //cycles this command should do
+static int steps_done   = 0;             //cycles finished in this command
+static int steps_total  = 0;             //all cycles ever (for localization)
 
-static bool walking   = false;           // a walk or turn is running
-static bool stop_soon = false;           // finish this cycle, then stand
+static bool walking   = false;           //a walk or turn is running
+static bool stop_soon = false;           //finish this cycle AND then stand
 
-static float side_dir[NUM_LEGS]      = { 1.0f, 1.0f, 1.0f, 1.0f };  // +1 forward, -1 backward
-static float height_offset[NUM_LEGS] = { 0.0f, 0.0f, 0.0f, 0.0f };  // set by balance code
+static float side_dir[NUM_LEGS]      = { 1.0f, 1.0f, 1.0f, 1.0f };  //+1 forward, -1 backward
+static float height_offset[NUM_LEGS] = { 0.0f, 0.0f, 0.0f, 0.0f };  //set by balance code
 
 const float cycle_time_ms = GAIT_CYCLE_MS;
 
@@ -24,10 +24,10 @@ const float cycle_time_ms = GAIT_CYCLE_MS;
 //FR -> BL -> FL -> BR
 static const float leg_offset[NUM_LEGS] = {
 
-    0.25f,   // FRONT_LEFT  
-    0.75f,   // FRONT_RIGHT
-    0.50f,   // BACK_LEFT   
-    0.00f    // BACK_RIGHT  
+    0.50f,   //FL    0.25f
+    0.00f,   //FR    0.75f
+    0.50f,   //BL    0.50f
+    0.00f    //BR    0.00f
 
 };
 
@@ -37,7 +37,7 @@ static void fill_stand(Point2D feet[NUM_LEGS])
     {
         feet[leg].x = LEG_STAND_X_MM;
         feet[leg].y = LEG_STAND_Y_MM + height_offset[leg];
-    } //end for each leg
+    } 
 
 } //end fill_stand
 
@@ -188,14 +188,14 @@ int num_steps = (int)roundf(fabsf(angle_deg) / GAIT_TURN_DEG_PER_STEP);
     if (num_steps == 0)
     {
         return;              //angle too small for one cycle
-    } //end if no steps
+    } 
 
     float dir = 1.0f;        //+ angle = counter-clockwise
 
     if (angle_deg < 0.0f)
     {
         dir = -1.0f;         //clockwise
-    } //end if negative angle
+    } 
 
     side_dir[FRONT_RIGHT] =  dir;   // counter-clockwise: right side steps forward
     side_dir[BACK_RIGHT]  =  dir;
