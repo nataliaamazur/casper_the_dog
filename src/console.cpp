@@ -34,6 +34,7 @@ static void help(void) {
         "  k <x> <y>         kinematics check only (IK -> steps -> FK), nothing moves\n"
         "  u                 ultrasonic: print distance and obstacle status once\n"
         "  u 1 / u 0         ultrasonic: start / stop printing it 5x per second\n"
+        "  w <cycles>        walk forward with all legs (home first)\n"
         "  m <w> <h>         mission: suggest how many points fit a (w x h) m field\n"
         "  m <w> <h> <n>     mission: plan n sample points\n"
         "  m                 mission: dry run, prints every action, nothing moves\n"

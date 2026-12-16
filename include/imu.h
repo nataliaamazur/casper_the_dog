@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include "types.h"
 
-/* 6-DOF gyro/accelerometer over I2C (SEN0142, check which chip it uses). */
+
 
 bool  imu_init(void);                 /* false if sensor not found */
 void  imu_calibrate(void);            /* robot must stand still; measures offsets */

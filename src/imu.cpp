@@ -21,6 +21,11 @@ static unsigned long last_us = 0;
 bool imu_init(void)
 {
     Wire.begin(PIN_IMU_SDA, PIN_IMU_SCL);
+    Wire.beginTransmission(0x68);
+    Wire.write(0x75);                       // WHO_AM_I register
+    Wire.endTransmission(false);
+    Wire.requestFrom(0x68, 1);
+    Serial.printf("IMU id = 0x%02X\n", Wire.read());
 
     if (!mpu.begin())
     {
@@ -34,7 +39,7 @@ bool imu_init(void)
     last_us = micros();
     return true;
 
-} //end imu_init
+} 
 
 
 void imu_calibrate(void)               //robot must stand still
@@ -80,16 +85,18 @@ void imu_update(void)                  //call every loop, no delay
 
     if (dt > 0.1f) dt = 0.0f;          
 
-    //tilt from the accelerometer: no drift, but noisy
+    //tilt from the accelerometer
     float acc_roll  = atan2f(a.acceleration.y, a.acceleration.z) * RAD_TO_DEG;
     float acc_pitch = atan2f(-a.acceleration.x, sqrtf(a.acceleration.y * a.acceleration.y + a.acceleration.z * a.acceleration.z)) * RAD_TO_DEG;
 
-    //gyro rates in deg/s, offsets removed (Adafruit gives rad/s)
+    //gyro rates in deg/s, offsets removed 
     float rate_x = (g.gyro.x - gx_off) * RAD_TO_DEG;
     float rate_y = (g.gyro.y - gy_off) * RAD_TO_DEG;
     float rate_z = (g.gyro.z - gz_off) * RAD_TO_DEG;
 
-    //complementary filter: gyro for fast moves, accel to stop drift
+
+
+    //complementary filter - use gyro for fast moves, accel to stop drift
     roll  = ALPHA * (roll  + rate_x * dt) + (1.0f - ALPHA) * acc_roll;
     pitch = ALPHA * (pitch + rate_y * dt) + (1.0f - ALPHA) * acc_pitch;
 

@@ -1,37 +1,37 @@
 #include <Arduino.h>
 #include "state_machine.h"
-
-/* The old one-motor test and the kinematics test are in Git history (commit 1e116f1).
- * The kinematics check is still available from the serial console: "k <x> <y>". */
+#include "imu.h"
+#include <Wire.h>
+#include "limit_switch.h"
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
+
+    if (!imu_init()) Serial.println("No IMU");
+    limit_switch_init();
+
+        Serial.println("scan IMU bus");
+    for (uint8_t a = 1; a < 127; a++) {
+        Wire.beginTransmission(a);
+        if (Wire.endTransmission() == 0) Serial.printf("  found 0x%02X\n", a);
+    }
+
+    Serial.println("scan expander bus");
+    for (uint8_t a = 1; a < 127; a++) {
+        Wire1.beginTransmission(a);
+        if (Wire1.endTransmission() == 0) Serial.printf("  found 0x%02X\n", a);
+    }
+
+    while (true) delay(1000);
+
+    imu_calibrate();
     sm_init();
 }
 
-void loop() {
-    sm_update();     /* note: avoid the use of delay() anywhere below this: the steppers need constant run() calls */
-}
 
-
-/*
-#include <Arduino.h>
-
-#include "soil_sensor.h"
-
-void setup() {
-    Serial.begin(115200);
-    delay(1000);
-
-    soil_sensor_init();
-    Serial.println("SEN0308 raw ADC test");
-}
 
 void loop() {
-    const int raw = soil_sensor_read_raw();
-    Serial.printf("raw ADC: %d\n", raw);
-    delay(1000);
+    imu_update();        
+    sm_update();
 }
-
-*/
