@@ -12,7 +12,7 @@
 #define SWITCH_EXPANDER_ADDR     0x27
 #define PIN_ULTRASONIC_TRIG      1   // HC-SR04 TRIG, direct to the ESP32
 #define PIN_ULTRASONIC_ECHO      2  // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
-#define PIN_SOIL_ADC             -1
+#define PIN_SOIL_ADC             8
 #define PIN_BATTERY_ADC          -1
 #define PIN_PROBE_SERVO          -1
 #define PIN_BUZZER               -1
@@ -54,7 +54,7 @@
 #define STEP_HEIGHT_MM           10.0f   //how high a foot lifts */
 #define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
 #define LEG_STAND_Y_MM   240.0f
-#define STEP_LENGTH_MM   60.0f
+#define STEP_LENGTH_MM   80.0f    // was 60
 #define STEP_HEIGHT_MM   40.0f
 #define STEP_TIME_MS       1200 //600                  // time ONE leg spends in the air
 #define GAIT_CYCLE_MS       (4 * STEP_TIME_MS)   // the 4 legs lift one after another
@@ -69,7 +69,7 @@
 #define OBSTACLE_BLOCKED_CM      15.0f   // closer than this: stop walking forward
 #define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
 #define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
-#define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)
+#define OBSTACLE_AVOID_TURN_DEG  30.0f   // suggested turn to go around (+ = counter-clockwise)
 
 /* ---------- Ultrasonic ---------- */
 #define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)
@@ -87,7 +87,7 @@
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 #define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
-#define MISSION_STEPS            5 //for the demo
+#define MISSION_STEPS            10 //for the demo
 
 // ----- Probe
 #define PROBE_UP_DEG             0

@@ -11,9 +11,9 @@
 #include "soil_sensor.h"
 
 static const float TILT_ON  = 45.0f;    //if tiltš more than this then extend or bend in degrees
-static const float TILT_OFF = 30.0f;    //back to normal below this
-static const float EXTEND_MM    = 20.0f;   //fully extended= foot this much lower
-static const float BEND_MM      = 30.0f;   //fully bent = foot this much higher
+static const float TILT_OFF = 20.0f;    //back to normal below this
+static const float EXTEND_MM    = 30.0f;   //fully extended= foot this much lower
+static const float BEND_MM      = 40.0f;   //fully bent = foot this much higher
 static const float SMOOTH       = 0.15f;   //smaller = smoother but slower
 
 static const unsigned long PERIOD_MS = 20;      //new foot target every 20 ms
@@ -32,7 +32,7 @@ typedef enum
     M_WALK,          //step, obstacle stop, tilt
     M_STAND,         //foot standing
     M_PROBE_DOWN,    //servo lowers the probe
-    M_SOAK,          //probe in the soil
+    M_SOIL,          //probe in the soil
     M_PROBE_UP,      //servo raises the probe
     M_DONE
 } MissionStep;
@@ -44,7 +44,7 @@ static const char *step_name(MissionStep s)
     case M_WALK:       return "WALK";
     case M_STAND:      return "STAND";
     case M_PROBE_DOWN: return "PROBE DOWN";
-    case M_SOAK:       return "MEASURING";
+    case M_SOIL:       return "MEASURING";
     case M_PROBE_UP:   return "PROBE UP";
     case M_DONE:       return "DONE";
     }  
@@ -134,6 +134,29 @@ static LegResult set_foot_safe(int leg, Point2D p)
 
 }  
 
+static const float AVOID_TURN_DEG   = OBSTACLE_AVOID_TURN_DEG;
+static const int   AVOID_PASS_STEPS = 3;
+
+typedef enum { A_NONE, A_TURN_AWAY, A_PASS, A_TURN_BACK } AvoidPhase;
+
+static AvoidPhase avoid        = A_NONE;
+static int        forward_left = 0;
+static int        seg_start    = 0;
+
+static void start_segment(AvoidPhase next)
+{
+    avoid     = next;
+    seg_start = gait_get_steps_completed();
+
+    switch (next)
+    {
+    case A_TURN_AWAY: Serial.println("turning away"); gait_turn(+AVOID_TURN_DEG);        break;
+    case A_PASS:      Serial.println("walking past"); gait_walk_steps(AVOID_PASS_STEPS); break;
+    case A_TURN_BACK: Serial.println("turning back"); gait_turn(-AVOID_TURN_DEG);        break;
+    case A_NONE:      Serial.printf("back on course, %d steps left\n", forward_left);
+                      gait_walk_steps(forward_left);                                    break;
+    }
+}
 
 void demo_start(const int legs[], int n_legs, int steps)
 {
@@ -183,7 +206,8 @@ void demo_start(const int legs[], int n_legs, int steps)
 
     steps_start = gait_get_steps_completed();
     gait_init();
-    gait_walk_steps(steps);
+    forward_left = steps;
+    start_segment(A_NONE);
     running = true;
 
     Serial.printf("%d leg(s): %d steps, then soil sample. 'x' = stop, 's' = e-stop\n", n_legs, steps);
@@ -251,22 +275,18 @@ static void walk_tick(void)
     }
 
 
-    //obstacle -> pause
+    //obstacle -> GO AROUND
 
     bool blocked = (obstacle_get_status() == OBSTACLE_BLOCKED);
 
-    if (blocked && !paused)
+    if (avoid == A_NONE && blocked)
     {
-        paused = true;
-        Serial.printf("OBSTACLE at %.1f cm -> stop\n", obstacle_get_distance_cm());
-
+        forward_left -= gait_get_steps_completed() - seg_start;
+        Serial.printf("OBSTACLE at %.1f cm -> turn away\n", obstacle_get_distance_cm());
+        start_segment(A_TURN_AWAY);
     }
-    else if (!blocked && paused)
-    {
-        paused = false;
-        Serial.println("]path clear -> walk again");
 
-    }   
+    paused = (avoid == A_PASS && blocked); 
 
 
     
@@ -297,16 +317,24 @@ static void walk_tick(void)
 
     if (!paused && !gait_is_busy())
     {
-        for (int leg = 0; leg < NUM_LEGS; leg++)
+        if (avoid == A_NONE)
         {
-            if (!demo_legs[leg]) continue;
-
-            gait_set_leg_height_offset(leg, 0.0f);
-            leg_set_foot(leg, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
-        }   
-
-        go_to(M_STAND);
-    }   
+            for (int leg = 0; leg < NUM_LEGS; leg++)
+            {
+                if (!demo_legs[leg]) continue;
+                gait_set_leg_height_offset(leg, 0.0f);
+                leg_set_foot(leg, { LEG_STAND_X_MM, LEG_STAND_Y_MM });
+            }
+            go_to(M_STAND);
+        }
+        else if (avoid == A_TURN_AWAY)
+        {
+            if (obstacle_get_status() == OBSTACLE_BLOCKED) start_segment(A_TURN_AWAY);
+            else                                          start_segment(A_PASS);
+        }
+        else if (avoid == A_PASS) start_segment(A_TURN_BACK);
+        else                      start_segment(A_NONE);
+    }
 }   
 
 static bool any_leg_moving(void)
@@ -354,12 +382,12 @@ void demo_update(void)
     case M_PROBE_DOWN:                  
         if (!probe_servo_is_moving())
         {
-            go_to(M_SOAK);
+            go_to(M_SOIL);
 
         }   
         break;
 
-    case M_SOAK:                         
+    case M_SOIL:                         
         if (in_step >= PROBE_TIME_MS)
         {
             int   raw = soil_sensor_read_raw();
