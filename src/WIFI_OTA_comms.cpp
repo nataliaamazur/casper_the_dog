@@ -6,6 +6,8 @@
 #include <WiFi.h>
 
 #include "config.h"
+#include "probe_servo.h"
+#include "soil_sampling.h"
 #include "soil_sensor.h"
 
 namespace {
@@ -105,6 +107,18 @@ void process_command(const String& cmd, WiFiClient& client) {
     send_formatted_dump(client);
   } else if (cmd == "clear" || cmd == "delete") {
     clear_log(client);
+  } else if (cmd == "lower") {
+    // New branch: starts lowering the probe
+    probe_servo_lower();
+    client.print("Lowering probe...\r\n");
+  } else if (cmd == "raise") {
+    // New branch: starts raising the probe
+    probe_servo_raise();
+    client.print("Raising probe...\r\n");
+  } else if (cmd == "sample") {
+    // New branch: starts the full sampling sequence
+    soil_sampling_start();
+    client.print("Starting full sampling sequence...\r\n");
   }
 }
 
