@@ -70,11 +70,18 @@
 // old heading, walk past it, and only then let the mission turn towards the point.
 // The robot only turns when the obstacle is far enough from the 1 m body.
 #define ROBOT_LENGTH_MM          1000.0f // whole body, front to back
+#define ROBOT_WIDTH_MM           370.0f  // feet to feet, side to side
 #define AVOID_SIDE_MM            500.0f  // how far to move sideways, away from the line to the obstacle
+#define AVOID_SIDE_MIN_MM        350.0f  // less room than this to the side: can't get round -> ERROR
 #define AVOID_PASS_MM            (ROBOT_LENGTH_MM + 500.0f)   // walk this far past it, so the back end is clear too
 #define AVOID_SETTLE_MS          400     // wait after a move so the ultrasonic gets fresh readings
 #define AVOID_MAX_TURN_DEG       360.0f  // turned all the way round and still blocked -> ERROR
-#define OBSTACLE_AVOID_TURN_DEG  45.0f   // suggested turn to go around (+ = counter-clockwise)
+#define OBSTACLE_AVOID_TURN_DEG  45.0f   // size of each turn while looking for a free way
+// The robot goes around on the side with more room and never leaves the field. Its centre
+// stays this far from the edges: half the body plus a margin, so the body stays inside too.
+#define FIELD_EDGE_MARGIN_MM     50.0f
+#define FIELD_KEEP_SIDE_MM       (ROBOT_WIDTH_MM / 2.0f + FIELD_EDGE_MARGIN_MM)    // walking sideways
+#define FIELD_KEEP_AHEAD_MM      (ROBOT_LENGTH_MM / 2.0f + FIELD_EDGE_MARGIN_MM)   // walking forwards
 
 /* ---------- Ultrasonic ---------- */
 #define ULTRASONIC_PERIOD_MS     60      // time between measurements (datasheet: > 60 ms)

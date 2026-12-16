@@ -122,6 +122,23 @@ void mission_action_done(MissionAction done) {
 
 Position mission_get_position(void) { return pos; }
 
+float mission_room_m(float heading_deg, float keep_m) {
+    if (field_points == 0) return 1000.0f;                    // no field set: no edges to keep to
+
+    float h  = heading_deg * M_PI / 180.0f;
+    float dx = cosf(h), dy = sinf(h);
+    float room = 1000.0f;
+
+    // The allowed area is the field made smaller by keep_m on every side.
+    // For each edge the robot walks towards: distance along the walk to reach it.
+    if (dx >  0.001f) room = fminf(room, (field_w - keep_m - pos.x_m) / dx);
+    if (dx < -0.001f) room = fminf(room, (keep_m - pos.x_m) / dx);
+    if (dy >  0.001f) room = fminf(room, (field_h - keep_m - pos.y_m) / dy);
+    if (dy < -0.001f) room = fminf(room, (keep_m - pos.y_m) / dy);
+
+    return room > 0.0f ? room : 0.0f;
+}
+
 int mission_get_completion_pct(void) {
     return field_points > 0 ? 100 * points_done / field_points : 0;
 }
