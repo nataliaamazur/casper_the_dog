@@ -3,6 +3,7 @@
 #include "imu.h"
 #include <Wire.h>
 #include "limit_switch.h"
+#include "probe_servo.h"
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -14,6 +15,8 @@ void setup() {
 
     if (!imu_init()) Serial.println("No IMU");
     limit_switch_init();
+
+    probe_servo_init();
 
     imu_calibrate();      
     sm_init();
