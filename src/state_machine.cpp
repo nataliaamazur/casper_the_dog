@@ -37,8 +37,29 @@ static unsigned long probe_start_ms    = 0;
 static int           walk_start_cycles = 0;       // gait cycle counter when this move started
 static bool          obstacle_seen     = false;   // stop asked because of an obstacle
 static bool          avoiding          = false;   // busy going around an obstacle
-static bool          avoid_passing     = false;   // the path was clear, robot is walking past
-static float         avoid_turned_deg  = 0.0f;    // turned so far for this obstacle
+static float         avoid_turned_deg  = 0.0f;    // turned while looking for a free way (for the 360 deg limit)
+static float         avoid_heading_deg = 0.0f;    // heading change since the robot first stopped (+ = left)
+static float         avoid_dir         = 0.0f;    // +1 = go around on the left, -1 = right, 0 = not chosen yet
+static float         avoid_side_mm     = 0.0f;    // how far out to the side it will go (fits in the field)
+
+// Steps of going around an obstacle. Each one names the move the robot is doing now;
+// STATE_AVOID starts the next move when this one is finished.
+//
+//        obstacle                       old heading ->
+//           O        4. walk past  --------------->   5. back to the mission
+//          ^            3. turn back
+//          |         2. walk out sideways
+//   robot stops      1. turn until the ultrasonic sees a free way
+//
+// Walking past with the obstacle BESIDE the body means the robot never turns in place
+// close to it, so the 1 m long body can't swing into it.
+typedef enum {
+    AVOID_LOOK,        // 1. turning until the path ahead is clear
+    AVOID_SIDESTEP,    // 2. walking out to the side
+    AVOID_TURN_BACK,   // 3. turning back to the heading it had when it stopped
+    AVOID_PASS         // 4. walking past the obstacle
+} AvoidStep;
+static AvoidStep     avoid_step        = AVOID_LOOK;
 static unsigned long avoid_wait_ms     = 0;       // when the last avoid move ended
 
 /* ---- temporary one-leg test ---- */
@@ -93,6 +114,49 @@ static void start_walk(void) {
     walk_mode    = true;
     last_gait_ms = 0;
     if (state != STATE_WALK) enter(STATE_WALK);
+}
+
+// Avoid move: walk this many mm forward (rounded up to whole gait cycles)
+static void avoid_walk_mm(float mm) {
+    int cycles = (int)ceilf(mm / WALK_MM_PER_CYCLE);
+    Serial.printf("[avoid] walk %d cycles (%.0f mm)\n", cycles, mm);
+    action     = { ACTION_WALK, (float)cycles };
+    turn_deg   = 0.0f;
+    walk_steps = cycles;
+    start_walk();
+}
+
+// Avoid move: turn on the spot (+ = counter-clockwise)
+static void avoid_turn(float deg) {
+    Serial.printf("[avoid] turn %+.0f deg\n", deg);
+    avoid_heading_deg += deg;
+    action   = { ACTION_TURN, deg };
+    turn_deg = deg;
+    start_walk();
+}
+
+// Avoid move: walk past the obstacle along the old heading, but not out of the field.
+// Less than one gait cycle of room: skip it and let the mission take over.
+static bool avoid_pass(void) {
+    float room = mission_room_m(mission_get_position().heading_deg, FIELD_KEEP_AHEAD_MM / 1000.0f) * 1000.0f;
+    float mm   = fminf(AVOID_PASS_MM, room);
+    if (mm < WALK_MM_PER_CYCLE) {
+        Serial.println("[avoid] field edge ahead, no walk past");
+        return false;
+    }
+    avoid_walk_mm(mm);
+    return true;
+}
+
+static void next_mission_action(void);   // further down
+
+// Back to the mission after going around
+static void avoid_finish(void) {
+    avoiding   = false;
+    avoid_dir  = 0.0f;
+    avoid_step = AVOID_LOOK;
+    Serial.println("[avoid] passed, back to the mission");
+    next_mission_action();                                // turns towards the point again
 }
 
 // Asks the mission what to do now, and starts doing it
@@ -253,10 +317,14 @@ void sm_update(void) {
                         mission_action_done(action);   // update the position
 
                         if (obstacle_seen) {               // stopped by an obstacle
-                            if (!avoiding) avoid_turned_deg = 0.0f;   // a new obstacle
+                            if (!avoiding) {               // a new obstacle:
+                                avoid_heading_deg = 0.0f;  //   remember this heading
+                                avoid_dir         = 0.0f;  //   and pick a side again
+                            }
+                            avoid_turned_deg = 0.0f;   // look around again from here
                             avoiding      = true;
                             obstacle_seen = false;
-                            avoid_passing = false;     // blocked again while passing: turn more
+                            avoid_step    = AVOID_LOOK;  // blocked again while going around: start over
                         }
 
                         if (avoiding) {                    // decide the next avoid move
@@ -303,25 +371,84 @@ void sm_update(void) {
     case STATE_AVOID:
         if (millis() - avoid_wait_ms < AVOID_SETTLE_MS) break;   // let the ultrasonic look again
 
-        if (avoid_passing) {                                      // walked past it: back to the mission
-            avoid_passing = false;
-            avoiding      = false;
-            Serial.println("[avoid] passed, back to the mission");
-            next_mission_action();                                // turns towards the point again
-        } else if (obstacle_get_status() == OBSTACLE_CLEAR) {     // free: walk past it
-            avoid_passing = true;
-            action     = { ACTION_WALK, (float)AVOID_PASS_STEPS };
-            turn_deg   = 0.0f;
-            walk_steps = AVOID_PASS_STEPS;
-            start_walk();
-        } else if (avoid_turned_deg >= AVOID_MAX_TURN_DEG) {      // all the way round, nowhere to go
-            sm_raise_error(ERR_OBSTACLE_BLOCKED);
-        } else {                                                  // still blocked: turn a bit more
-            float turn = roundf(OBSTACLE_AVOID_TURN_DEG / GAIT_TURN_DEG_PER_STEP) * GAIT_TURN_DEG_PER_STEP;
-            avoid_turned_deg += turn;
-            action   = { ACTION_TURN, turn };
-            turn_deg = turn;
-            start_walk();
+        switch (avoid_step) {
+
+        case AVOID_LOOK: {                                        // 1. find a free way
+            if (avoid_turned_deg == 0.0f) {
+                // Just stopped: how much room is there to the left and right of the heading
+                // it had when it first stopped, before the body would leave the field?
+                float old_heading = mission_get_position().heading_deg - avoid_heading_deg;
+                float keep  = FIELD_KEEP_SIDE_MM / 1000.0f;
+                float left  = mission_room_m(old_heading + 90.0f, keep) * 1000.0f;
+                float right = mission_room_m(old_heading - 90.0f, keep) * 1000.0f;
+
+                if (avoid_dir == 0.0f) avoid_dir = (left >= right) ? 1.0f : -1.0f;   // the side with more room
+                avoid_side_mm = fminf(AVOID_SIDE_MM, avoid_dir > 0.0f ? left : right);
+                Serial.printf("[avoid] room left %.0f mm, right %.0f mm -> go %s, %.0f mm out\n",
+                              left, right, avoid_dir > 0.0f ? "left" : "right", avoid_side_mm);
+
+                if (avoid_side_mm < AVOID_SIDE_MIN_MM) {          // can't get round inside the field
+                    Serial.println("[avoid] not enough room to go around inside the field");
+                    sm_raise_error(ERR_OBSTACLE_BLOCKED);
+                    break;
+                }
+            }
+
+            // Always turn at least once: the ultrasonic only sees +-15 deg, so after stopping
+            // the obstacle can be just outside its cone ("clear") but still in front of the body.
+            if (avoid_turned_deg > 0.0f && obstacle_get_status() == OBSTACLE_CLEAR) {
+                // Free ahead: walk out far enough that the robot ends up avoid_side_mm to the
+                // side of where it stopped. The sharper the turn, the shorter that walk.
+                // (at least half of the sideways part, so a turn near 180 deg isn't endless)
+                float s    = sinf(avoid_heading_deg * (float)M_PI / 180.0f);   // sinf needs radians
+                float side = fmaxf(fabsf(s), 0.5f);
+                float walk = avoid_side_mm / side;
+
+                // Don't walk the front of the body out of the field
+                float room = mission_room_m(mission_get_position().heading_deg, FIELD_KEEP_AHEAD_MM / 1000.0f) * 1000.0f;
+                if (walk > room) walk = room;
+
+                if (walk * fabsf(s) >= AVOID_SIDE_MIN_MM) {      // gets far enough out: go
+                    avoid_step = AVOID_SIDESTEP;
+                    avoid_walk_mm(walk);
+                    break;
+                }
+                Serial.println("[avoid] free, but the field edge is too close that way: turn more");
+            }
+
+            if (avoid_turned_deg >= AVOID_MAX_TURN_DEG) {         // all the way round, nowhere to go
+                sm_raise_error(ERR_OBSTACLE_BLOCKED);
+            } else {                                              // still blocked: turn a bit more, towards the chosen side
+                float turn = roundf(OBSTACLE_AVOID_TURN_DEG / GAIT_TURN_DEG_PER_STEP) * GAIT_TURN_DEG_PER_STEP;
+                avoid_turned_deg += turn;
+                avoid_turn(avoid_dir * turn);
+            }
+            break;
+        }
+
+        case AVOID_SIDESTEP: {                                    // 2. done: 3. face the old heading again
+            float back = -avoid_heading_deg;
+            while (back >  180.0f) back -= 360.0f;                // the short way round
+            while (back < -180.0f) back += 360.0f;
+            avoid_step = AVOID_TURN_BACK;
+            if (back != 0.0f) {
+                avoid_turn(back);
+                avoid_heading_deg = 0.0f;
+                break;
+            }
+            avoid_step = AVOID_PASS;                              // already facing that way
+            if (!avoid_pass()) avoid_finish();
+            break;
+        }
+
+        case AVOID_TURN_BACK:                                     // 3. done: 4. walk past the obstacle
+            avoid_step = AVOID_PASS;                              // (if it is in the way, the walk stops and starts over)
+            if (!avoid_pass()) avoid_finish();
+            break;
+
+        case AVOID_PASS:                                          // 4. done: 5. back to the mission
+            avoid_finish();
+            break;
         }
         break;
 
@@ -356,7 +483,8 @@ void sm_raise_error(ErrorCode code) {
     mission_requested = false;
     obstacle_seen     = false; // forget any avoidance
     avoiding          = false;
-    avoid_passing     = false;
+    avoid_step        = AVOID_LOOK;
+    avoid_dir         = 0.0f;
     gait_stand();              // reset the gait clock
     error = code;
     Serial.printf("[sm] ERROR: %s\n", sm_error_str(code));
