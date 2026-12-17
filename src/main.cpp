@@ -18,7 +18,7 @@ void setup() {
     if (!imu_init()) Serial.println("No IMU");
     limit_switch_init();
 
-    probe_servo_init();
+
     probe_servo_init();
 soil_sensor_init();
 

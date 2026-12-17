@@ -7,7 +7,7 @@
 // Remember to set PIN_SOIL_ADC in config.h
 namespace {
 constexpr int SAMPLE_COUNT = 16;  // Number of ADC samples averaged per reading
-int raw_dry = 4900;
+int raw_dry = 2700;
 int raw_wet = 0;             // Replace with your actual wet ADC reading
 bool calibration_set = true;   // Set true once both dry and wet values are calibrated
 }  // namespace
