@@ -52,7 +52,7 @@
 /* ---------- Gait ---------- */
 #define STEP_LENGTH_MM           40.0f   /* how far one step moves the body */
 #define STEP_HEIGHT_MM           20.0f   /* how high a foot lifts */
-#define GAIT_TURN_DEG_PER_STEP   10.0f //gotta measure from the robot
+#define GAIT_TURN_DEG_PER_STEP   5.0f //gotta measure from the robot
 #define STEP_TIME_MS        1200                 // time ONE leg spends in the air (600 was too fast for the motors)
 #define GAIT_CYCLE_MS       (4 * STEP_TIME_MS)   // the 4 legs lift one after another
 #define GAIT_STANCE_PART    0.75f                // always 3 feet down
