@@ -87,12 +87,12 @@
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 #define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
-#define MISSION_STEPS            2 //for the demo
+#define MISSION_STEPS            5 //for the demo
 
 // ----- Probe
 #define PROBE_UP_DEG             0
 #define PROBE_DOWN_DEG           90
-#define PROBE_TRAVEL_MS          1000
+#define PROBE_TRAVEL_MS          600
 
 //soil sensor
 

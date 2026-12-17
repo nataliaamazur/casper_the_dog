@@ -27,6 +27,7 @@ static void help(void) {
         "  h                 home all configured motors\n"
         "  s                 STOP (emergency, -> ERROR)\n"
         "  r                 clear error\n"
+        "  d <leg> <leg>     run the demo mission on chosen legs\n"
         "  p                 print motor steps / angles / foot positions / switches\n"
         "  e 0|1             disable / enable motor drivers\n"
         "  j <motor> <steps> jog a motor by raw steps (works un-homed, for calibration)\n"

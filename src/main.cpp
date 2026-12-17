@@ -19,8 +19,7 @@ void setup() {
     limit_switch_init();
 
     probe_servo_init();
-    probe_servo_init();
-soil_sensor_init();
+    soil_sensor_init();
 
 
     imu_calibrate();      
@@ -37,6 +36,25 @@ void loop() {
 
     sm_update();
 }
+
+//servo code
+
+/*
+
+void setup() {
+    Serial.begin(115200);
+    delay(1000);
+    Serial.printf("servo pin = %d\n", PIN_PROBE_SERVO);
+    probe_servo_init();
+}
+
+void loop() {
+    probe_servo_lower();  Serial.println("down");  delay(5000);
+    probe_servo_raise();  Serial.println("up");    delay(5000);
+}
+*/
+
+
 
 
 /*
