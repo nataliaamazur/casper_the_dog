@@ -32,7 +32,7 @@
 /* ---------- Leg geometry (mm) ---------- */
 #define LEG_UPPER        101.98f
 #define LEG_LOWER        200.0f
-#define LEG_MOTOR_SPACING     169.37f
+#define LEG_MOTOR_SPACING     0.0f
 
 /* ---------- Homing ---------- */
 #define AUTO_HOME_ON_BOOT        0       /* 0 = wait for 'h' on the serial monitor (safer on the bench) */
