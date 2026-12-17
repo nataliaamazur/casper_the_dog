@@ -4,6 +4,8 @@
 #include <Wire.h>
 #include "limit_switch.h"
 #include "probe_servo.h"
+#include "soil_sensor.h"
+#include "config.h"
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -17,6 +19,9 @@ void setup() {
     limit_switch_init();
 
     probe_servo_init();
+    probe_servo_init();
+soil_sensor_init();
+
 
     imu_calibrate();      
     sm_init();
@@ -33,6 +38,28 @@ void loop() {
     sm_update();
 }
 
+
+/*
+#include <Arduino.h>
+#include "config.h"
+#include "soil_sensor.h"
+
+void setup() {
+    Serial.begin(115200);
+    delay(1000);
+    soil_sensor_init();
+    //soil_sensor_set_calibration(SOIL_RAW_DRY, SOIL_RAW_WET);
+    Serial.println("soil sensor test");
+    Serial.println(PIN_SOIL_ADC);
+}
+
+void loop() {
+    int   raw = soil_sensor_read_raw();
+    float pct = soil_sensor_read_moisture_pct();
+    Serial.printf("raw=%d  moisture=%.0f %%\n", raw, pct);
+    delay(1000);
+}
+*/
 
 
 /*void loop() {
