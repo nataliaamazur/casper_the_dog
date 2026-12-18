@@ -65,7 +65,7 @@
 
 /* ---------- Safety limits ---------- */
 #define MAX_TILT_DEG             25.0f
-#define OBSTACLE_NEAR_CM         30.0f   // closer than this: obstacle ahead, plan to go around
+#define OBSTACLE_NEAR_CM         50.0f   // closer than this: obstacle ahead, plan to go around
 #define OBSTACLE_BLOCKED_CM      15.0f   // closer than this: stop walking forward
 #define OBSTACLE_HYSTERESIS_CM   3.0f    // must move this much further away to leave NEAR/BLOCKED
 #define OBSTACLE_CONFIRM_COUNT   2       // readings in a row before the status changes
@@ -87,12 +87,12 @@
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 #define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
-#define MISSION_STEPS            6 //for the demo
+#define MISSION_STEPS            12 //for the demo
 
 // ----- Probe
 #define PROBE_UP_DEG             0
-#define PROBE_DOWN_DEG           180
-#define PROBE_TRAVEL_MS          5000
+#define PROBE_DOWN_DEG           90
+#define PROBE_TRAVEL_MS          1000
 
 //soil sensor
 
