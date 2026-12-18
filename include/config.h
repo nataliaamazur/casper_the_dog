@@ -1,21 +1,19 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// ---------- Pins (PLACEHOLDERS: fill in once wiring is decided) ----------
+// ---------- Pins (-1 means not wired and gets skipped by the code) ----------
 
-#define PIN_STEP_BASE_UNUSED     -1   // per-motor pins live in the arrays below 
-#define PIN_MOTOR_ENABLE         -1   // A4988 EN pin (can be shared by all drivers) 
+#define PIN_MOTOR_ENABLE         -1   // A4988 EN pin (can be shared by all drivers), lets the code switch off all motors' current in case of error
 #define PIN_IMU_SDA              13    
 #define PIN_IMU_SCL              14    
 #define PIN_EXPANDER_SDA        9
 #define PIN_EXPANDER_SCL        10
-#define SWITCH_EXPANDER_ADDR     0x20
+#define SWITCH_EXPANDER_ADDR     0x20   //address of the expander
 #define PIN_ULTRASONIC_TRIG      1   // HC-SR04 TRIG, direct to the ESP32
-#define PIN_ULTRASONIC_ECHO      2   // HC-SR04 ECHO, through a voltage divider (5 V -> 3.3 V)!
-#define PIN_SOIL_ADC             -1
-#define PIN_BATTERY_ADC          -1
-#define PIN_PROBE_SERVO          -1
-#define PIN_BUZZER               -1
+#define PIN_ULTRASONIC_ECHO      2   // HC-SR04 ECHO
+#define PIN_SOIL_ADC             8
+#define PIN_BATTERY_ADC          -1    //planned but unused
+#define PIN_PROBE_SERVO          48
 
 /* ---------- Robot structure ---------- */
 #define NUM_LEGS                 4
@@ -25,7 +23,7 @@
 /* ---------- Motors ---------- */
 #define STEPS_PER_REV            200     // FIT0278 is 1.8 deg 
 #define MICROSTEPPING            16      // A4988 MS1-3 setting 
-#define CAPSTAN_RATIO            8.0f    // 
+#define CAPSTAN_RATIO            8.0f     
 #define MAX_STEP_SPEED           (200.0f*MICROSTEPPING) // steps/s 
 #define MAX_STEP_ACCEL           (400.0f*MICROSTEPPING) // steps/s^2 
 

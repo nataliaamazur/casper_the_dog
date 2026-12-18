@@ -29,5 +29,4 @@ Position      mission_get_position(void);                // where the mission th
 // gets closer than keep_m to a field edge. 0 if it is already that close. Used by the avoidance.
 float         mission_room_m(float heading_deg, float keep_m);
 int           mission_get_completion_pct(void);
-bool          mission_is_finished(void);
 #endif

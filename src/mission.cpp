@@ -142,5 +142,3 @@ float mission_room_m(float heading_deg, float keep_m) {
 int mission_get_completion_pct(void) {
     return field_points > 0 ? 100 * points_done / field_points : 0;
 }
-
-bool mission_is_finished(void) { return phase == PHASE_DONE; }

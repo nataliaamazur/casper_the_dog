@@ -55,13 +55,6 @@ void obstacle_update(void) {
 ObstacleStatus obstacle_get_status(void)      { return status; }
 float          obstacle_get_distance_cm(void) { return last_cm; }
 
-/* With one fixed sensor we cannot see which side is free, so this only suggests a
- * fixed turn. The mission should turn, look again, and turn further if it is still
- * blocked (that also works as a simple "scan" by rotating the body). */
-float obstacle_get_avoid_turn_deg(void) {
-    return status == OBSTACLE_CLEAR ? 0.0f : OBSTACLE_AVOID_TURN_DEG;
-}
-
 const char *obstacle_status_str(ObstacleStatus s) {
     switch (s) {
     case OBSTACLE_CLEAR:   return "CLEAR";

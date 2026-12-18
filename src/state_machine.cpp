@@ -12,11 +12,7 @@
 #include "imu.h"
 #include "balance.h"
 
-/* INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR from anywhere.
- *
- * For now WALK runs a TEMPORARY one-leg test: the foot traces a step-shaped
- * rectangle in the air (back -> lift -> forward -> down -> push back). When gait.cpp
- * exists, WALK calls gait_update() instead and this test code goes away. */
+// INIT -> HOMING -> READY -> WALK <-> PROBE -> FINISH, ERROR 
 
 static RobotState state = STATE_INIT;
 static ErrorCode  error = ERR_NONE;
@@ -65,27 +61,10 @@ static unsigned long avoid_wait_ms     = 0;       // when the last avoid move en
 /* ---- temporary one-leg test ---- */
 static int  test_leg = 0;
 static int  test_cycles = 0;
-static int  test_point = 0;
 static bool test_requested = false;
-static const int TEST_SUBDIV = 4;                 /* straight-line pieces per side */
-static const int TEST_POINTS = 4 * TEST_SUBDIV;
 static unsigned long start_walk_ms = 0;
 static unsigned long last_gait_ms = 0;
 static const unsigned long gait_cycle_ms = GAIT_CYCLE_MS;
-
-static Point2D test_path(int i) {
-    const float sx = LEG_STAND_X_MM, sy = LEG_STAND_Y_MM;
-    const float L = STEP_LENGTH_MM / 2.0f, H = STEP_HEIGHT_MM;   /* y is DOWN, so lift = -H */
-    const Point2D c[5] = { { sx - L, sy },        /* end of stance (foot back) */
-                           { sx - L, sy - H },    /* lifted */
-                           { sx + L, sy - H },    /* swung forward */
-                           { sx + L, sy },        /* touch down */
-                           { sx - L, sy } };      /* stance: push back */
-    int side = i / TEST_SUBDIV;
-    float t = (float)(i % TEST_SUBDIV + 1) / TEST_SUBDIV;
-    return { c[side].x + (c[side + 1].x - c[side].x) * t,
-             c[side].y + (c[side + 1].y - c[side].y) * t };
-}
 
 static void enter(RobotState s) {
     Serial.printf("[sm] %s -> %s\n", sm_state_str(state), sm_state_str(s));
@@ -254,7 +233,6 @@ void sm_update(void) {
             gait_walk_steps(test_cycles);
             start_walk_ms = millis();
             last_gait_ms = 0;
-            test_point = 0;
             enter(STATE_WALK);
         }
         break;
@@ -364,7 +342,6 @@ void sm_update(void) {
                 sm_raise_error(ERR_LEG_COMMAND);
                 break;
             }
-            test_point++;
         }
         break;
 
