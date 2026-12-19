@@ -18,12 +18,12 @@ void balance_init(void)
     for (int leg = 0; leg < NUM_LEGS; leg++)
     {
         offset[leg] = 0.0f;
-    } //end for each leg
+    } 
 
     unsafe  = false;
     last_ms = millis();
 
-} //end balance_init
+} 
 
 
 void balance_update(Tilt tilt)
@@ -34,13 +34,13 @@ void balance_update(Tilt tilt)
 
     if (dt > 0.1f) dt = 0.0f;               //were idle, don't jump
 
-    //too tilted? stop trying, the state machine will stop the robot
+    //too tilted so stop trying, the state machine should stop the robot
     unsafe = (fabsf(tilt.roll_deg) > MAX_TILT_DEG || fabsf(tilt.pitch_deg) > MAX_TILT_DEG);
 
     if (unsafe)
     {
         return;
-    } //end if unsafe
+    } 
 
     //small tilts are just noise
     float roll  = (fabsf(tilt.roll_deg)  > BALANCE_DEADBAND) ? tilt.roll_deg  : 0.0f;
@@ -52,22 +52,22 @@ void balance_update(Tilt tilt)
     {
         if (leg == swing)
         {
-            continue;                       // a foot in the air can't level the body
+            continue;                       //a foot in the air can't level the body, skip it
         } 
 
         //roll + = right side low  -> right feet push down
-        //pitch + = nose low       -> front feet push down
+        //pitch + = nose low -> front feet push down
         float error = roll * SIDE[leg] + pitch * FRONT[leg];
 
-        offset[leg] += BALANCE_GAIN * error * dt;   // builds up slowly until level
+        offset[leg] += BALANCE_GAIN * error * dt;   //builds up very slowly until level
 
-        // limit
+        //limits
         if (offset[leg] >  BALANCE_MAX_MM) offset[leg] =  BALANCE_MAX_MM;
         if (offset[leg] < -BALANCE_MAX_MM) offset[leg] = -BALANCE_MAX_MM;
 
-    } //end for each leg
+    } 
 
-} //end balance_update
+} 
 
 
 float balance_get_leg_offset(int leg)
@@ -75,15 +75,15 @@ float balance_get_leg_offset(int leg)
     if (leg < 0 || leg >= NUM_LEGS)
     {
         return 0.0f;
-    } //end if bad leg
+    } 
 
     return offset[leg];
 
-} //end balance_get_leg_offset
+} 
 
 
 bool balance_is_unsafe(void)
 {
     return unsafe;
 
-} //end balance_is_unsafe
+} 
