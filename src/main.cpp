@@ -23,8 +23,6 @@ void setup() {
         if (Wire1.endTransmission() == 0) Serial.printf("  found 0x%02X\n", a);
     }
 
-    while (true) delay(1000);
-
     imu_calibrate();
     sm_init();
 }
