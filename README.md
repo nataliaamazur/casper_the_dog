@@ -26,3 +26,4 @@ SPRO3 project, SDU Mechatronics, 2026. Team 4D
 - Leg calibration and limit switch wiring on `main` differ from the final robot, due to unexpected complications with the hardware
 - Position is estimated from steps, so it drifts over time.
 - Soil moisture percentages are not finally calibrated.
+- Adding a body shift before lifting a foot, so the center of mass stays inside the support triangle would increase stability.
