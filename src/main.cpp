@@ -6,7 +6,7 @@
 #include "WIFI_OTA_comms.h"
 
 void setup() {
-    Serial.begin(115200);
+    Serial.begin(115200);   //115200 baud
 
     comms_init();      //for the wifi 
     probe_servo_init(); //initalized seperately, because it's not integrated into the state machine
