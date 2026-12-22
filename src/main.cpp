@@ -3,33 +3,28 @@
 #include "imu.h"
 #include <Wire.h>
 #include "limit_switch.h"
+#include "probe_servo.h"
+#include "soil_sensor.h"
+#include "config.h"
+#include "WIFI_OTA_comms.h"
+#include "console.h"
+
+#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_MCP23X17.h>
 
 void setup() {
     Serial.begin(115200);
-    delay(1000);
 
-    if (!imu_init()) Serial.println("No IMU");
-    limit_switch_init();
-
-        Serial.println("scan IMU bus");
-    for (uint8_t a = 1; a < 127; a++) {
-        Wire.beginTransmission(a);
-        if (Wire.endTransmission() == 0) Serial.printf("  found 0x%02X\n", a);
-    }
-
-    Serial.println("scan expander bus");
-    for (uint8_t a = 1; a < 127; a++) {
-        Wire1.beginTransmission(a);
-        if (Wire1.endTransmission() == 0) Serial.printf("  found 0x%02X\n", a);
-    }
-
-    imu_calibrate();
+    console_init();
+    comms_init();      //for the wifi 
     sm_init();
+
 }
 
-
-
 void loop() {
-    imu_update();        
-    sm_update();
+    console_update();  
+    comms_update();   
+    sm_update();      
+
 }
