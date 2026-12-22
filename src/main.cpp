@@ -18,6 +18,7 @@ void setup() {
 
     console_init();
     comms_init();      //for the wifi 
+    probe_servo_init();
     sm_init();
 
 }
