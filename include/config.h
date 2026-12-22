@@ -99,8 +99,8 @@
 
 // ----- Probe
 #define PROBE_UP_DEG             0
-#define PROBE_DOWN_DEG           180
-#define PROBE_TRAVEL_MS          5000
+#define PROBE_DOWN_DEG           90
+#define PROBE_TRAVEL_MS          1000
 
 //soil sensor
 #define SOIL_RAW_DRY  3000   // sensor in air
