@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include "types.h"
 
-
+bool imu_is_ok(void); //for demo
 
 bool  imu_init(void);                 /* false if sensor not found */
 void  imu_calibrate(void);            /* robot must stand still; measures offsets */

@@ -21,7 +21,7 @@
 #define NUM_MOTORS               (NUM_LEGS * MOTORS_PER_LEG)
 
 /* ---------- Motors ---------- */
-#define STEPS_PER_REV            200     // FIT0278 is 1.8 deg 
+#define STEPS_PER_REV            200     // motor turns 1.8 deg per step
 #define MICROSTEPPING            16      // A4988 MS1-3 setting 
 #define CAPSTAN_RATIO            8.0f     
 #define MAX_STEP_SPEED           (200.0f*MICROSTEPPING) // steps/s 

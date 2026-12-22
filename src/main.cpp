@@ -1,31 +1,27 @@
 #include <Arduino.h>
 #include "state_machine.h"
 #include "imu.h"
-#include <Wire.h>
-#include "limit_switch.h"
 #include "probe_servo.h"
 #include "soil_sensor.h"
-#include "config.h"
 #include "WIFI_OTA_comms.h"
-#include "console.h"
-
-#include <Arduino.h>
-#include <Wire.h>
-#include <Adafruit_MCP23X17.h>
 
 void setup() {
     Serial.begin(115200);
 
-    console_init();
     comms_init();      //for the wifi 
-    probe_servo_init();
+    probe_servo_init(); //initalized seperately, because it's not integrated into the state machine
+    soil_sensor_init();
     sm_init();
+    imu_calibrate();
 
 }
 
 void loop() {
-    console_update();  
+    static uint32_t last_imu = 0;
+    if (millis() - last_imu >= 10) {    // reads the IMU every 10 ms, fast enough to catch the robot tipping, but doesnt slow down the motors
+        last_imu = millis();
+        imu_update();
+    }
     comms_update();   
     sm_update();      
-
 }
