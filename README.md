@@ -22,8 +22,10 @@ SPRO3 project, SDU Mechatronics, 2026. Team 4D
 - **Wi-Fi:** soil data. Connect to the robot's own network, then open a TCP connection to `192.168.4.1`, port 8080. Commands: `send`, `dump`, `clear`.
   
 ## Limitations/future improvements
-- On `main`, the robot only stands still at each sample point. Lowering the probe and measuring is done in the demo branch. Ideally, those should be integrated
-- Leg calibration and limit switch wiring on `main` differ from the final robot, due to unexpected complications with the hardware
+- On `main`, the robot only stands still at each sample point. Lowering the probe and measuring is done in the demo branch. Ideally, those should be integrated.
+- Leg calibration and limit switch wiring on `main` differ from the final robot, due to unexpected complications with the hardware.
 - Position is estimated from steps, so it drifts over time.
 - Soil moisture percentages are not finally calibrated.
 - Adding a body shift before lifting a foot, so the center of mass stays inside the support triangle would increase stability.
+- Balance correction is switched off (`BALANCE_GAIN` is 0) because it was unstable in simulation. Tilt is only used for the safety stop.
+- Do not upload `main` to the robot without first checking the leg calibration and limit switch wiring.
