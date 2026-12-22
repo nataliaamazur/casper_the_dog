@@ -18,7 +18,7 @@ SPRO3 project, SDU Mechatronics, 2026. Team 4D
 - 3D simulation (full body): `pio run -e sim3d -t exec`
 
 ## Controlling the robot
-- **USB:** movement and missions. Open the serial monitor at 115200 baud and type `help` to see all commands.
+- **USB:** movement and missions. Open the serial monitor at 115200 baud and type `help` to see all commands. Using those commands, you can test functionalities seperately, or run a full mission, with your own area dimensions and number of sample points picked out.
 - **Wi-Fi:** soil data. Connect to the robot's own network, then open a TCP connection to `192.168.4.1`, port 8080. Commands: `send`, `dump`, `clear`.
   
 ## Limitations/future improvements
