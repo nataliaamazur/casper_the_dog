@@ -97,6 +97,15 @@
 #define MAX_WALK_M               0.5f    // walk at most this far before checking the direction again
 #define PROBE_TIME_MS            2000    // how long the robot stands still at a point (until the real probe code exists)
 
+// ----- Probe
+#define PROBE_UP_DEG             0
+#define PROBE_DOWN_DEG           180
+#define PROBE_TRAVEL_MS          5000
+
+//soil sensor
+#define SOIL_RAW_DRY  3000   // sensor in air
+#define SOIL_RAW_WET  1300   // sensor in water
+
 /* ---------- WiFi ---------- */
 #define WIFI_SSID                "casper-net"
 #define WIFI_PASSWORD            "change-me"
